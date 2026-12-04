@@ -99,7 +99,3 @@ The included script checks ideal component temperatures, pack energy conservatio
 **Verification status:** all 13 numerical/mission checks passed locally. The Python files compile. Actual Streamlit operation remains unverified here because Streamlit is not installed and package downloads are blocked. Run the app after installation and check all menu pages, automatic Start/Pause timing, animation, input changes, CSV downloads, saved-case comparison and mission completion. Do not treat numerical tests as browser testing.
 
 The cabin cross-section's SVG structure and display values were checked for running, paused, zero-flow, no-passenger and heating conditions. Its browser rendering and Streamlit integration still need a local check.
-
-## Remaining submission work
-
-This package covers checklist Steps 2–6. You still need five investigation studies with discussion, the MLA report, complete code PDF, accessible repository/code link, PowerPoint and actual app screenshots/mission recordings.
