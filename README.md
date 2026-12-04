@@ -1,6 +1,6 @@
 # Aircraft Cabin Cooling Project
 
-A simple Streamlit application for AME 310. Cabin air circulates through a compressor, heat exchanger and expansion turbine. Users adjust the cooling equipment to balance heat from passengers.
+A Streamlit application for AME 310. Cabin air circulates through a compressor, heat exchanger and expansion turbine. Users adjust the cooling equipment to balance heat from passengers.
 
 ## Run the app
 
@@ -21,7 +21,6 @@ On macOS/Linux, use `python3` if `python` is unavailable. Streamlit opens the ap
 - `validation_results.csv`: results from running those checks.
 - `requirements.txt`: required packages.
 
-No custom theme, logo, external images, advanced settings, extra testing framework or Plotly dependency is needed.
 
 ## Controls and starting values
 
