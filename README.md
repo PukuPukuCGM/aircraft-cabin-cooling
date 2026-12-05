@@ -94,7 +94,3 @@ Overall residual = stored-energy change − (integrated load + external shaft wo
 The relative error uses the largest of stored-energy change, integrated load, integrated cooling and 1 J. Mass accumulation is zero by the sealed-loop assumption, and the validation script reconstructs mass independently from the computed pressure and temperature.
 
 The included script checks ideal component temperatures, pack energy conservation, pack-off heating, the analytical active-pack cabin response, integrated energy balances, mass consistency, solver convergence, zero airflow and feasibility of all three missions. A reference controller is used only to verify feasibility; it is not an app feature or one of the five investigation studies.
-
-**Verification status:** all 13 numerical/mission checks passed locally. The Python files compile. Actual Streamlit operation remains unverified here because Streamlit is not installed and package downloads are blocked. Run the app after installation and check all menu pages, automatic Start/Pause timing, animation, input changes, CSV downloads, saved-case comparison and mission completion. Do not treat numerical tests as browser testing.
-
-The cabin cross-section's SVG structure and display values were checked for running, paused, zero-flow, no-passenger and heating conditions. Its browser rendering and Streamlit integration still need a local check.
