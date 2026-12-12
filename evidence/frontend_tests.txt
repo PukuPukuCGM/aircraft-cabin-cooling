@@ -1,0 +1,2 @@
+PASS: frontend initializes, builds 180 seats and 10 missions, renders model data, sends control/diagnosis/step actions, locks mission inputs and renders comparison.
+LIMITATION: a DOM shim does not verify layout, SVG animation timing, or actual Streamlit integration.

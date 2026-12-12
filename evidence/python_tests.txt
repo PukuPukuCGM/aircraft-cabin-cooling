@@ -1,0 +1,32 @@
+test_bad_control_returns_400 (test_http.HttpTests.test_bad_control_returns_400) ... ok
+test_occupancy_and_save_over_http (test_http.HttpTests.test_occupancy_and_save_over_http) ... ok
+test_real_http_state_and_controls (test_http.HttpTests.test_real_http_state_and_controls) ... ok
+test_serves_real_html (test_http.HttpTests.test_serves_real_html) ... ok
+test_all_missions_achievable (test_model.GameplayTests.test_all_missions_achievable) ... ok
+test_diagnosis_and_service_sequence (test_model.GameplayTests.test_diagnosis_and_service_sequence) ... ok
+test_exports (test_model.GameplayTests.test_exports) ... ok
+test_hidden_fault_and_repeatable_seed (test_model.GameplayTests.test_hidden_fault_and_repeatable_seed) ... ok
+test_incomplete_mission_cannot_pass (test_model.GameplayTests.test_incomplete_mission_cannot_pass) ... ok
+test_mission_environment_locked (test_model.GameplayTests.test_mission_environment_locked) ... ok
+test_no_fault_diagnosis_does_not_unlock_service (test_model.GameplayTests.test_no_fault_diagnosis_does_not_unlock_service) ... ok
+test_snapshot_is_immutable_and_reset_keeps_cases (test_model.GameplayTests.test_snapshot_is_immutable_and_reset_keeps_cases) ... ok
+test_automatic_control_changes_airflow (test_model.ModelTests.test_automatic_control_changes_airflow) ... ok
+test_band_fraction (test_model.ModelTests.test_band_fraction) ... ok
+test_cabin_pressure_tracks_temperature (test_model.ModelTests.test_cabin_pressure_tracks_temperature) ... ok
+test_comfort_score (test_model.ModelTests.test_comfort_score) ... ok
+test_control_validation (test_model.ModelTests.test_control_validation) ... ok
+test_faults_change_physics (test_model.ModelTests.test_faults_change_physics) ... ok
+test_ideal_compressor_and_turbine (test_model.ModelTests.test_ideal_compressor_and_turbine) ... ok
+test_linear_occupancy_schedule (test_model.ModelTests.test_linear_occupancy_schedule) ... ok
+test_manual_active_analytical_solution (test_model.ModelTests.test_manual_active_analytical_solution) ... ok
+test_mass_and_energy_through_ramps (test_model.ModelTests.test_mass_and_energy_through_ramps) ... ok
+test_pack_off_analytical_heating (test_model.ModelTests.test_pack_off_analytical_heating) ... ok
+test_rk4_step_convergence (test_model.ModelTests.test_rk4_step_convergence) ... ok
+test_separate_outside_stream_balance (test_model.ModelTests.test_separate_outside_stream_balance) ... ok
+test_zero_flow_and_isolation (test_model.ModelTests.test_zero_flow_and_isolation) ... ok
+test_entrypoint_loads (test_streamlit.StreamlitTests.test_entrypoint_loads) ... skipped 'Streamlit is not installed in this environment.'
+
+----------------------------------------------------------------------
+Ran 27 tests in 2.267s
+
+OK (skipped=1)
