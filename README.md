@@ -1,15 +1,4 @@
-# Aircraft Cabin Cooling — upgraded app
-
-This version implements **items 1–6 from the numbered upgrade plan**:
-
-1. Larger animated cabin/compressor/heat exchanger/turbine schematic, with temperature-based colors, moving particles and rotating equipment.
-2. Pilot-style control panels, target-temperature dial, instruments, hot/comfortable/cold indication and a 0–100% temperature comfort score.
-3. Real model disturbances, fault diagnosis and an explicit simulated ground-service workflow.
-4. Ten selectable scenarios, including linear boarding and deplaning.
-5. Manual airflow operation and automatic temperature control.
-6. Run feedback, saved-case comparison and CSV/JSON export.
-
-This is an educational model inspired by aircraft panels. It does not reproduce a particular aircraft or provide operational guidance.
+# Aircraft Cabin Cooling
 
 ## Run with Streamlit (assignment entry point)
 
