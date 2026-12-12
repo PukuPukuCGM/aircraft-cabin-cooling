@@ -1,7 +1,5 @@
 # Aircraft Cabin Cooling — V3.0 Design and Competition Lab
 
-Streamlit application for AME 310. Look for the **V3.0** badge next to the title to confirm the new interface is running.
-
 ## Run on your computer
 
 Use Python 3.11 or 3.12. Extract the ZIP, open the extracted project folder, and run:
@@ -213,13 +211,7 @@ The JavaScript suite executes the real frontend with DOM and Web Audio doubles. 
 
 **Verification limitation:** this environment lacks Streamlit and a working Chromium executable. The Streamlit smoke test is explicitly skipped. DOM/audio tests do not establish browser layout, audible sound, SVG timing, real downloads or the actual Streamlit bridge. Full Streamlit/browser acceptance remains pending on a computer with those capabilities. Static SVG inspection is not a browser screenshot. See `evidence` for actual results.
 
-Before presentation, launch through Streamlit and check the V2.0 badge, all menu pages, Start/Pause, COP gauge, sliders, component/state clicks, thermal colors, doors closing at 600 s, fault inspection/diagnosis/service, optional sound/acknowledge, mission completion/debrief, two saved runs and CSV/JSON downloads at your presentation window size.
 
-## Scope and report consistency
-
-No humidity, latent heat, condensation, icing protection, aircraft ventilation/pressure regulation, decompression, separate cabin zones, detailed wall conduction, duct pressure losses, or fan/motor electric losses are modeled. Animations are schematic, not CFD or rotor-speed predictions.
-
-**V3 hardware choices change numerical results; V2 already introduced door/solar loads.** The earlier report and studies predate door/solar heat loads. Rerun investigations with explicitly stated door, sunlight and shade settings before claiming those numbers describe V3. Set sunlight and door opening to zero to reproduce the earlier no-solar/no-door physical assumptions. Use standard hardware as well as zero sunlight/door opening when reproducing the earliest assumptions. The report itself is not edited in this app package.
 
 References:
 - NASA ideal-gas entropy and isentropic compression: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/isentrophic-compression/
