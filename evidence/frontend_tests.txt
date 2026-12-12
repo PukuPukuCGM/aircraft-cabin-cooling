@@ -1,2 +1,2 @@
-PASS: frontend initializes, builds 180 seats and 10 missions, renders model data, sends control/diagnosis/step actions, locks mission inputs and renders comparison.
-LIMITATION: a DOM shim does not verify layout, SVG animation timing, or actual Streamlit integration.
+PASS: original controls, 180 seats, 10 scenarios, saved comparisons, COP/null handling, component inspection, T–s selection, load/conservation tables, thermal colors, mission locks, briefing, debrief event graphs, acknowledge action and optional sound/repeat suppression; V3 optimizer/search/apply/staleness, split-screen race actions, workshop preview/budget/install and seven clickable energy flows.
+LIMITATION: DOM and Web Audio doubles do not verify browser layout, audible sound, SVG timing, downloads or the real Streamlit bridge.

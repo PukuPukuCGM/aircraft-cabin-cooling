@@ -1,0 +1,177 @@
+{
+  "version": "3.0 \u00b7 Design and competition lab",
+  "method": "Automated feasibility check, standard hardware, default AUTO and 50% shade closure. At each 60 s boundary an active fault is immediately diagnosed using engine knowledge, isolated and serviced; restarted after service. This is not student performance data.",
+  "missions": [
+    {
+      "scenario": "Boarding",
+      "stats": {
+        "comfort_time_pct": 100.0,
+        "average_score": 100.0,
+        "energy_kwh": 7.878359440590261,
+        "peak_power_kw": 30.02408685951305,
+        "run_cop": 0.7250602778518267,
+        "limit_seconds": 0.0,
+        "complete": true,
+        "passed": true,
+        "diagnosis_accuracy": null,
+        "response_seconds": null,
+        "target_time_s": 0.0,
+        "fault_repaired": false,
+        "energy_budget": null
+      },
+      "max_relative_error": 3.505142380451965e-12
+    },
+    {
+      "scenario": "Deplaning",
+      "stats": {
+        "comfort_time_pct": 100.0,
+        "average_score": 100.0,
+        "energy_kwh": 4.558527819382443,
+        "peak_power_kw": 32.60530608510059,
+        "run_cop": 0.7266129803853337,
+        "limit_seconds": 0.0,
+        "complete": true,
+        "passed": true,
+        "diagnosis_accuracy": null,
+        "response_seconds": null,
+        "target_time_s": 0.0,
+        "fault_repaired": false,
+        "energy_budget": null
+      },
+      "max_relative_error": 1.3923159006749333e-12
+    },
+    {
+      "scenario": "Hot day",
+      "stats": {
+        "comfort_time_pct": 100.0,
+        "average_score": 100.0,
+        "energy_kwh": 7.227188420005982,
+        "peak_power_kw": 23.379998403996975,
+        "run_cop": 0.617218197929914,
+        "limit_seconds": 0.0,
+        "complete": true,
+        "passed": true,
+        "diagnosis_accuracy": null,
+        "response_seconds": null,
+        "target_time_s": 0.0,
+        "fault_repaired": false,
+        "energy_budget": null
+      },
+      "max_relative_error": 2.1609552227398968e-12
+    },
+    {
+      "scenario": "Compressor recovery",
+      "stats": {
+        "comfort_time_pct": 100.0,
+        "average_score": 100.0,
+        "energy_kwh": 5.833690223678348,
+        "peak_power_kw": 22.035766886367885,
+        "run_cop": 0.7277778630495523,
+        "limit_seconds": 0.0,
+        "complete": true,
+        "passed": true,
+        "diagnosis_accuracy": 100.0,
+        "response_seconds": 0.0,
+        "target_time_s": 0.0,
+        "fault_repaired": true,
+        "energy_budget": null
+      },
+      "max_relative_error": 2.2537316464755115e-12
+    },
+    {
+      "scenario": "Blocked exchanger",
+      "stats": {
+        "comfort_time_pct": 100.0,
+        "average_score": 100.0,
+        "energy_kwh": 5.833690223678348,
+        "peak_power_kw": 22.035766886367885,
+        "run_cop": 0.7277778630495523,
+        "limit_seconds": 0.0,
+        "complete": true,
+        "passed": true,
+        "diagnosis_accuracy": 100.0,
+        "response_seconds": 0.0,
+        "target_time_s": 0.0,
+        "fault_repaired": true,
+        "energy_budget": null
+      },
+      "max_relative_error": 2.2537316464755115e-12
+    },
+    {
+      "scenario": "Airflow recovery",
+      "stats": {
+        "comfort_time_pct": 100.0,
+        "average_score": 100.0,
+        "energy_kwh": 5.833690223678348,
+        "peak_power_kw": 22.035766886367885,
+        "run_cop": 0.7277778630495523,
+        "limit_seconds": 0.0,
+        "complete": true,
+        "passed": true,
+        "diagnosis_accuracy": 100.0,
+        "response_seconds": 0.0,
+        "target_time_s": 0.0,
+        "fault_repaired": true,
+        "energy_budget": null
+      },
+      "max_relative_error": 2.2537316464755115e-12
+    },
+    {
+      "scenario": "Mystery fault",
+      "stats": {
+        "comfort_time_pct": 100.0,
+        "average_score": 100.0,
+        "energy_kwh": 5.833690223678348,
+        "peak_power_kw": 22.035766886367885,
+        "run_cop": 0.7277778630495523,
+        "limit_seconds": 0.0,
+        "complete": true,
+        "passed": true,
+        "diagnosis_accuracy": 100.0,
+        "response_seconds": 0.0,
+        "target_time_s": 0.0,
+        "fault_repaired": true,
+        "energy_budget": null
+      },
+      "max_relative_error": 2.2537316464755115e-12
+    },
+    {
+      "scenario": "Energy saver",
+      "stats": {
+        "comfort_time_pct": 100.0,
+        "average_score": 100.0,
+        "energy_kwh": 5.858982918066119,
+        "peak_power_kw": 20.135627394763052,
+        "run_cop": 0.7255102587155322,
+        "limit_seconds": 0.0,
+        "complete": true,
+        "passed": true,
+        "diagnosis_accuracy": null,
+        "response_seconds": null,
+        "target_time_s": 0.0,
+        "fault_repaired": false,
+        "energy_budget": 7.5
+      },
+      "max_relative_error": 2.2537316464755115e-12
+    },
+    {
+      "scenario": "Cabin cooldown",
+      "stats": {
+        "comfort_time_pct": 100.0,
+        "average_score": 83.3417124915552,
+        "energy_kwh": 8.972090903471486,
+        "peak_power_kw": 59.543092698019926,
+        "run_cop": 0.7650823266379898,
+        "limit_seconds": 0.0,
+        "complete": true,
+        "passed": true,
+        "diagnosis_accuracy": null,
+        "response_seconds": null,
+        "target_time_s": 418.0,
+        "fault_repaired": false,
+        "energy_budget": null
+      },
+      "max_relative_error": 3.6999010578084595e-13
+    }
+  ]
+}

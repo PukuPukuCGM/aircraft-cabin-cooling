@@ -15,17 +15,18 @@ header[data-testid="stHeader"]{background:transparent;height:0}
 [data-testid="stAppViewContainer"]{background:#0c1421}
 </style>''',unsafe_allow_html=True)
 control_panel=components.declare_component('aircraft_cooling_panel',path=str(Path(__file__).parent/'frontend'))
-if 'simulator' not in st.session_state:
+if 'simulator' not in st.session_state or getattr(st.session_state.simulator,'schema_version',0)!=3:
     st.session_state.simulator=Simulator()
     st.session_state.last_panel_action=None
     st.session_state.panel_error=None
 sim=st.session_state.simulator
 
-@st.fragment(run_every=.5 if sim.running else None)
+@st.fragment(run_every=.5 if (sim.running or (sim.race and sim.race.running)) else None)
 def cockpit():
-    was_running=sim.running
-    if sim.running: sim.handle('tick')
-    if was_running and not sim.running: st.rerun()
+    was_running=sim.running or bool(sim.race and sim.race.running)
+    if was_running: sim.handle('tick')
+    now_running=sim.running or bool(sim.race and sim.race.running)
+    if was_running and not now_running: st.rerun()
     payload=sim.payload()
     payload['error']=st.session_state.panel_error
     value=control_panel(payload=payload,key='cockpit',default=None)

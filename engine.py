@@ -10,12 +10,19 @@ import uuid
 from dataclasses import asdict
 import numpy as np
 from model import (Settings, DEFAULT_CONTROLS, FAULTS, clean_controls,
-                   initial_state, operating_point, comfort, band_fraction)
-from scenarios import SCENARIOS, environment, timeline
+                   initial_state, operating_point, comfort, band_fraction,
+                   thermodynamics, pack)
+from scenarios import SCENARIOS, environment, timeline, objectives
+from features import (DEFAULT_HARDWARE,CATALOG,RACE_SCENARIOS,configure,design_preview,
+                      optimize,fingerprint,Competition,energy_flows)
+
+VERSION='3.0 · Design and competition lab'
 
 
 class Simulator:
     def __init__(self):
+        self.schema_version=3
+        self.hardware=dict(DEFAULT_HARDWARE)
         self.cases=[]
         self.serial=0
         self.download=None
@@ -25,22 +32,28 @@ class Simulator:
         name=name or self.name
         if name not in SCENARIOS: raise ValueError('Unknown scenario.')
         self.name=name; self.seed=int(seed if seed is not None else self.seed)
+        self.run_id=uuid.uuid4().hex
         if not 0<=self.seed<=99999: raise ValueError('Seed must be 0–99999.')
         self.spec=SCENARIOS[name]
-        self.settings=Settings(initial_c=self.spec['initial'])
+        self.settings=configure(Settings(initial_c=self.spec['initial']),self.hardware)
         self.controls=dict(DEFAULT_CONTROLS)
+        self.optimization=None;self.race=None
+        self.workshop_preview=design_preview(self.hardware,self.settings)
         self.state=initial_state(self.settings); self.time=0.; self.running=False
         self.speed=20.; self.last_wall=time.monotonic()
         fault=self.spec.get('fault')
         self.scheduled_fault=random.Random(self.seed).choice(FAULTS) if fault=='random' else fault
         self.injected_fault=None; self.injected_at=None; self.serviced=False; self.service_end=None
         self.identified=False; self.attempts=[]; self.events=[]
+        self.selected_component=None; self.inspected=[]; self.diagnosis_feedback=''
+        self.alert_state={}
         self.training=name!='Mystery fault'
         self.comfort_seconds=self.evaluated_seconds=self.score_seconds=self.violation_seconds=0.
         self.target_time=0. if self.settings.initial_c<=25 else None
         self.message='Ready. Start the run or advance one step.'
         self.download=None
         self.history=[self.row()]
+        self.refresh_alerts(log=False)
 
     def fault_at(self,t):
         if self.serviced: return None
@@ -65,12 +78,54 @@ class Simulator:
             mass_kg=self.settings.mass,volume_m3=self.settings.volume,
             energy_kwh=float(self.state[3]/3.6e6),cooling_j=float(self.state[2]),
             turbine_j=float(self.state[6]),stored_j=float(stored),
+            load_j=float(self.state[1]),external_j=float(self.state[3]),
+            hx_j=float(self.state[4]),recovery_loss_j=float(self.state[5]),
+            door_j=float(self.state[7]),solar_j=float(self.state[8]),
             cabin_error_j=float(ce),overall_error_j=float(oe),relative_error=float(max(abs(ce),abs(oe))/scale),
             comfort_score=comfort(self.state[0]-273.15),
             setpoint=self.controls['setpoint'],automatic=self.controls['automatic'])
 
     def event(self,text,kind='action'):
         self.events.append(dict(time_s=self.time,text=text,kind=kind))
+
+    def warning_items(self,row):
+        items=[]
+        def add(code,label,level):items.append(dict(code=code,label=label,level=level))
+        if self.fault_at(self.time):add('PACK_FAULT','PACK FAULT — diagnose from instruments','warning')
+        if self.controls['on'] and self.service_end is None and row['actual_flow']<.02:
+            add('PACK_FLOW_LOST','PACK FLOW LOST','warning')
+        elif row['actual_flow']<.7*row['requested_flow']:
+            add('LOW_FLOW','LOW FLOW — measured below command','caution')
+        if self.controls['automatic'] and self.controls['on'] and self.service_end is None and self.controls['flow']>0 and row['requested_flow']>=self.controls['flow']-.001:
+            add('FLOW_CEILING','AUTO AT FLOW CEILING','caution')
+        if row['cabin_c']<22:add('CABIN_COLD','CABIN TOO COLD','caution')
+        if row['cabin_c']>25:add('CABIN_HOT','CABIN TOO HOT','caution')
+        if not 15<=row['cabin_c']<=32:add('CABIN_LIMIT','CABIN TEMPERATURE LIMIT','warning')
+        if row['cooling_w']<0:add('WARM_SUPPLY','SUPPLY WARMER THAN CABIN','caution')
+        if row['t2_c']>276.85:add('COMP_HOT','COMPRESSOR OVER-TEMPERATURE','warning')
+        if row['external_w']>self.settings.power_limit_w:add('POWER_LIMIT','POWER LIMIT EXCEEDED','warning')
+        if row['t4_c']<0 and row['actual_flow']>0:add('DRY_SUPPLY','SUBFREEZING SUPPLY — dry-air model','advisory')
+        if row['door_open']>0:add('DOOR_OPEN','DOOR OPEN — balanced ground exchange','advisory')
+        if self.service_end is not None:add('SERVICE','GROUND SERVICE IN PROGRESS','advisory')
+        return items
+
+    def refresh_alerts(self,row=None,log=True):
+        items=self.warning_items(row or self.row())
+        codes={x['code'] for x in items}
+        for code,old in self.alert_state.items():
+            if old['active'] and code not in codes:
+                old['active']=False
+                if log:self.event('Cleared: '+old['label'],'clear')
+        for item in items:
+            previous=self.alert_state.get(item['code'])
+            if previous is None or not previous['active']:
+                item.update(active=True,acknowledged=False,since_s=self.time,
+                            occurrence=(previous['occurrence']+1 if previous else 1))
+                self.alert_state[item['code']]=item
+                if log:self.event(item['label'],'alert' if item['level']!='advisory' else 'advisory')
+
+    def active_alerts(self):
+        return [copy.deepcopy(x) for x in self.alert_state.values() if x['active']]
 
     def finished(self):
         return self.time>=self.spec['duration'] or not 200<self.state[0]<360
@@ -94,7 +149,8 @@ class Simulator:
             def rhs(evaluate,y):
                 p=self.point(evaluate,y)
                 return np.array([(p['load_w']-p['cooling_w'])/self.settings.capacity,
-                    p['load_w'],p['cooling_w'],p['external_w'],p['hx_w'],p['loss_w'],p['turbine_w']])
+                    p['load_w'],p['cooling_w'],p['external_w'],p['hx_w'],p['loss_w'],p['turbine_w'],
+                    p['door_w'],p['solar_w']])
             # RK4, ≤1 s by default. Use the left limit at a discontinuous right boundary.
             right=math.nextafter(t+h,t)
             y=self.state
@@ -108,6 +164,9 @@ class Simulator:
             after=self.row()
             if not fault_before and self.fault_at(self.time):
                 self.event('Equipment disturbance: inspect the instruments','disturbance')
+            if before['door_open']!=after['door_open']:
+                self.event('Scheduled doors '+('open' if after['door_open'] else 'closed'),'environment')
+            self.refresh_alerts(after)
             grace=self.spec.get('grace',0)
             if self.time>grace:
                 fraction=min(h,self.time-grace)/h
@@ -115,7 +174,7 @@ class Simulator:
                 self.comfort_seconds+=h*fraction*band_fraction(left_temp,after['cabin_c'])
                 self.evaluated_seconds+=h*fraction
             self.score_seconds+=h*(comfort(before['cabin_c'])+comfort(after['cabin_c']))/2
-            bad=lambda r: r['t2_c']>276.85 or r['external_w']>150000 or not 15<=r['cabin_c']<=32
+            bad=lambda r: r['t2_c']>276.85 or r['external_w']>self.settings.power_limit_w or not 15<=r['cabin_c']<=32
             if bad(before) or bad(after): self.violation_seconds+=h
             if self.target_time is None and after['cabin_c']<=25:
                 self.target_time=self.time
@@ -138,6 +197,7 @@ class Simulator:
         accuracy=100*sum(x['correct'] for x in self.attempts)/len(self.attempts) if self.attempts else None
         return dict(comfort_time_pct=pct,average_score=self.score_seconds/self.time if self.time else last['comfort_score'],
             energy_kwh=last['energy_kwh'],peak_power_kw=max(r['external_w'] for r in self.history)/1000,
+            run_cop=last['cooling_j']/last['external_j'] if last['external_j']>1e-6 and last['cooling_j']>0 else None,
             limit_seconds=self.violation_seconds,complete=complete,passed=bool(passed),
             diagnosis_accuracy=accuracy,response_seconds=correct[0]['response_s'] if correct else None,
             target_time_s=self.target_time,fault_repaired=self.serviced,energy_budget=budget)
@@ -154,25 +214,98 @@ class Simulator:
             self.message='Correct diagnosis. Isolate the pack, then request simulated ground service.'
         elif correct: self.message='Correct: no active equipment fault at this time.'
         else: self.message='Diagnosis does not match. Compare commanded/measured flow and all four state temperatures.'
+        row=self.row()
+        lessons={'Compressor trip':'A trip isolates the pack: actual flow and compressor power fall to zero.',
+            'Heat-exchanger blockage':'Blockage reduces heat rejection; compare state 3 and supply temperature with the healthy reference at the same inlet conditions.',
+            'Airflow restriction':'A restriction lowers actual flow relative to the command, reducing delivered cooling.',
+            'No equipment fault':'A high cabin temperature can also result from passenger, door or sunlight heat loads.'}
+        self.diagnosis_feedback=(('Correct. ' if correct else 'Recheck your hypothesis. ')+lessons[choice]+
+            f" Measured/commanded flow: {row['actual_flow']:.2f}/{row['requested_flow']:.2f} kg/s; compressor power: {row['compressor_w']/1000:.1f} kW.")
         self.event('Diagnosis: '+choice+(' — correct' if correct else ' — incorrect'),'diagnosis')
 
     def handle(self,action,data=None):
         data=data or {}
         if action=='controls':
             changes=data.get('changes',{})
-            if self.name!='Free play' and any(k in changes for k in ('passengers','outside_c','effectiveness','other_kw')):
+            if self.name!='Free play' and any(k in changes for k in ('passengers','outside_c','effectiveness','other_kw','door_open','solar_wm2')):
                 raise ValueError('Mission environment follows its schedule.')
-            self.controls=clean_controls(self.controls,changes)
+            validated=clean_controls(self.controls,changes)
+            if validated['flow']>self.settings.flow_limit:raise ValueError('Airflow exceeds installed compressor capacity.')
+            self.controls=validated
             self.event('Controls: '+', '.join(f'{k}={v}' for k,v in changes.items()))
             self.events[-1]['changes']=dict(changes)
             self.history[-1]=self.row()
+        elif action=='optimize':
+            if self.race and self.race.running:raise ValueError('Pause the competition before optimizing the flight deck.')
+            self.optimization=optimize(self,data.get('min_supply_c',0.))
+            self.message=self.optimization['status']
+        elif action=='apply_optimum':
+            result=self.optimization
+            if self.running or not result or not result['best'] or result.get('applied') or result['token']!=fingerprint(self):
+                raise ValueError('Recommendation expired or unavailable. Pause and search again.')
+            best=result['best']
+            self.controls=clean_controls(self.controls,{k:best[k] for k in ('on','automatic','flow','ratio')})
+            self.history[-1]=self.row();self.event('Applied current-state minimum-power grid recommendation')
+            self.optimization=dict(result,applied=True,token=fingerprint(self))
+            self.message='Recommended MANUAL settings applied. Monitor changing loads; this is a snapshot optimum.'
+        elif action=='workshop_preview':
+            self.workshop_preview=design_preview(data.get('choices',{}),self.settings)
+        elif action=='install_hardware':
+            if self.running or self.time>0 or (self.race and self.race.running):
+                raise ValueError('Pause and reset the flight-deck run before installing equipment. Equipment stays fixed during each run.')
+            choices=data.get('choices',{})
+            preview=design_preview(choices,self.settings)
+            budget=float(data.get('budget',150));mass_limit=float(data.get('mass_limit',300))
+            if not math.isfinite(budget) or not 1<=budget<=1000 or not math.isfinite(mass_limit) or not 1<=mass_limit<=1000:
+                raise ValueError('Design budget and mass limit must be finite values from 1 to 1000.')
+            if preview['cost']>budget or preview['mass_kg']>mass_limit:
+                raise ValueError('This design exceeds your selected budget or mass limit.')
+            self.hardware=dict(choices);self.reset(self.name,self.seed)
+            self.event('Installed teaching hardware: '+', '.join(self.hardware.values()),'equipment')
+            self.message='Hardware installed. The flight-deck run starts fresh; catalog cost/mass are teaching assumptions.'
+        elif action=='race_create':
+            if self.running:raise ValueError('Pause the flight-deck run before creating a competition.')
+            self.race=Competition(self,data.get('scenario','Boarding'))
+        elif action in ('race_start','race_pause','race_step','race_controls','race_speed','race_export'):
+            if self.race is None:raise ValueError('Create a competition first.')
+            if action=='race_start':
+                if self.race.player.finished() or self.race.auto.finished():raise ValueError('Create a new competition after completion.')
+                self.running=False;self.race.running=True;self.race.last_wall=time.monotonic()
+            elif action=='race_pause':self.race.running=False
+            elif action=='race_step':
+                if self.race.running:raise ValueError('Pause the competition before stepping.')
+                self.race.advance(data.get('seconds',60))
+            elif action=='race_controls':self.race.controls(data.get('changes',{}))
+            elif action=='race_speed':
+                value=float(data.get('value',20))
+                if value not in (1.,5.,20.,60.):raise ValueError('Invalid competition playback speed.')
+                self.race.speed=value
+            elif action=='race_export':
+                self.download=dict(token=str(uuid.uuid4()),text=json.dumps(self.race.export(),allow_nan=False,indent=2),mime='application/json',filename='player_vs_auto.json')
+        elif action=='inspect':
+            component=data.get('component')
+            if component not in ('compressor','heat_exchanger','turbine','cabin','flow'):
+                raise ValueError('Unknown component.')
+            self.selected_component=component
+            if component not in self.inspected:
+                self.inspected.append(component)
+                self.event('Inspected '+component.replace('_',' '),'inspection')
+        elif action=='acknowledge':
+            for alert in self.alert_state.values():
+                if alert['active']:alert['acknowledged']=True
+            self.event('Acknowledged active warnings; causes remain active','acknowledge')
         elif action=='start':
+            if self.race:self.race.running=False
             if not self.finished(): self.running=True; self.last_wall=time.monotonic()
+        elif action=='pause_all':
+            self.running=False
+            if self.race:self.race.running=False
         elif action=='pause': self.running=False
         elif action=='step':
             if self.running: raise ValueError('Pause before using Step.')
             self.advance(data.get('seconds',5))
         elif action=='tick':
+            if self.race:self.race.tick()
             if self.running:
                 now=time.monotonic()
                 # Limit elapsed wall time so a background tab does not skip a mission.
@@ -208,7 +341,7 @@ class Simulator:
             self.serial+=1
             label=str(data.get('label','')).strip()[:70] or f'Case {self.serial}: {self.name}'
             self.cases.append(dict(label=label,scenario=self.name,seed=self.seed,
-                settings=asdict(self.settings),stats=self.stats(),controls=copy.deepcopy(self.controls),
+                settings=asdict(self.settings),hardware=dict(self.hardware),stats=self.stats(),controls=copy.deepcopy(self.controls),
                 history=copy.deepcopy(self.history),events=copy.deepcopy(self.events),
                 attempts=copy.deepcopy(self.attempts)))
             self.message='Case saved. Open Compare runs.'
@@ -219,34 +352,38 @@ class Simulator:
                 writer.writeheader();writer.writerows(self.history)
                 text=buffer.getvalue();mime='text/csv';filename='cabin_run.csv'
             else:
-                obj=self.cases if action=='export_cases' else dict(scenario=self.name,seed=self.seed,
-                    settings=asdict(self.settings),history=self.history,controls=self.controls,
+                obj=self.cases if action=='export_cases' else dict(version=VERSION,scenario=self.name,seed=self.seed,
+                    settings=asdict(self.settings),hardware=dict(self.hardware),history=self.history,controls=self.controls,
                     events=self.events,diagnoses=self.attempts,stats=self.stats())
                 text=json.dumps(obj,indent=2);mime='application/json';filename='saved_cases.json' if action=='export_cases' else 'cabin_run.json'
             self.download=dict(token=str(uuid.uuid4()),text=text,mime=mime,filename=filename)
         else: raise ValueError('Unknown action.')
+        self.refresh_alerts()
         return self.payload()
 
     def payload(self):
         row=self.row(); fault=self.fault_at(self.time)
         status='TOO COLD' if row['cabin_c']<22 else 'TOO HOT' if row['cabin_c']>25 else 'COMFORTABLE'
-        alarms=[]
-        if self.controls['on'] and row['actual_flow']<.02: alarms.append('PACK FLOW LOST')
-        elif row['actual_flow']<.7*row['requested_flow']: alarms.append('LOW MEASURED FLOW')
-        if self.controls['automatic'] and self.controls['on'] and self.controls['flow']>0 and row['requested_flow']>=self.controls['flow']-.001:
-            alarms.append('AUTO AT FLOW CEILING')
-        if row['cooling_w']<0: alarms.append('SUPPLY WARMER THAN CABIN')
-        if row['t2_c']>276.85: alarms.append('COMPRESSOR OVER-TEMPERATURE')
-        if row['external_w']>150000: alarms.append('POWER LIMIT EXCEEDED')
-        if row['t4_c']<0 and row['actual_flow']>0: alarms.append('SUBFREEZING SUPPLY: DRY-AIR MODEL')
-        if self.service_end is not None: alarms.append('GROUND SERVICE IN PROGRESS')
+        alerts=self.active_alerts()
+        alarms=[x['label'] for x in alerts]
         plotkeys=['time_s','cabin_c','setpoint','passengers','energy_kwh','comfort_score',
-                  'actual_flow','requested_flow','cooling_w','load_w','external_w','pressure_kpa','mass_kg']
+                  'actual_flow','requested_flow','cooling_w','load_w','external_w','pressure_kpa','mass_kg',
+                  'cop','door_w','solar_w','door_open','solar_wm2','shade','cabin_error_j','overall_error_j','relative_error']
         sample=lambda history:[{k:r[k] for k in plotkeys} for i,r in enumerate(history) if i%5==0 or i==len(history)-1]
-        cases=[dict(label=x['label'],scenario=x['scenario'],seed=x['seed'],stats=x['stats'],
-                    settings=x['settings'],history=sample(x['history'])) for x in self.cases]
-        visible_events=copy.deepcopy(self.events[-25:])
+        cases=[dict(label=x['label'],scenario=x['scenario'],seed=x['seed'],stats=x['stats'],controls=copy.deepcopy(x['controls']),
+                    settings=x['settings'],hardware=x.get('hardware',{}),history=sample(x['history'])) for x in self.cases]
+        visible_events=copy.deepcopy(self.events)
+        reference_controls=dict(self.controls,**environment(self.name,self.time,self.controls))
+        reference_controls['flow']=row['requested_flow']
+        reference=pack(self.state[0],reference_controls,self.settings)
         return dict(row=row,controls=self.controls,running=self.running,speed=self.speed,
+            version=VERSION,run_id=self.run_id,thermo=thermodynamics(row,self.settings),healthy_reference=reference,
+            settings=asdict(self.settings),energy_flows=energy_flows(row,self.settings),
+            equipment=dict(catalog=CATALOG,installed=design_preview(self.hardware,self.settings),preview=self.workshop_preview),
+            optimizer=dict(self.optimization,stale=self.optimization['token']!=fingerprint(self)) if self.optimization else None,
+            competition=self.race.payload() if self.race else None,race_scenarios=RACE_SCENARIOS,
+            alerts=alerts,inspection=dict(selected=self.selected_component,visited=list(self.inspected)),
+            diagnosis_feedback=self.diagnosis_feedback,objectives=objectives(self.name),
             time_s=self.time,duration=self.spec['duration'],scenario=self.name,seed=self.seed,
             description=self.spec['description'],scenarios=[dict(name=k,**{a:b for a,b in v.items() if a not in ('fault','onset')}) for k,v in SCENARIOS.items()],
             status=status,alarms=alarms,training=self.training,

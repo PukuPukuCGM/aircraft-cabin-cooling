@@ -42,6 +42,24 @@ class HttpTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as cm:self.post('controls',{'changes':{'ratio':0}})
         self.assertEqual(cm.exception.code,400)
 
+    def test_optimizer_and_apply_over_http(self):
+        result=self.post('optimize',{'min_supply_c':0})
+        self.assertIsNotNone(result['optimizer']['best'])
+        response=self.post('apply_optimum')
+        self.assertFalse(response['controls']['automatic'])
+        self.assertTrue(response['optimizer']['applied'])
+
+    def test_equipment_and_competition_over_http(self):
+        choices=dict(compressor='efficient',heat_exchanger='large',turbine='efficient')
+        preview=self.post('workshop_preview',{'choices':choices})
+        self.assertEqual(preview['equipment']['preview']['cost'],125)
+        self.post('install_hardware',{'choices':choices})
+        self.post('race_create',{'scenario':'Deplaning'})
+        response=self.post('race_step',{'seconds':60})
+        self.assertEqual(response['competition']['time_s'],60)
+        self.assertEqual(response['competition']['settings']['flow_limit'],2.4)
+        self.assertEqual(response['time_s'],0)
+
     def test_serves_real_html(self):
         with urlopen(self.base+'/') as r:text=r.read().decode()
         for required in ['Aircraft Cabin Cooling','id="system"','id="diagnose"','id="comfort-score"']:

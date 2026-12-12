@@ -1,131 +1,229 @@
-# Aircraft Cabin Cooling
+# Aircraft Cabin Cooling — V3.0 Design and Competition Lab
 
-## Run with Streamlit (assignment entry point)
+Streamlit application for AME 310. Look for the **V3.0** badge next to the title to confirm the new interface is running.
 
-Use Python 3.11 or 3.12. Extract the **whole folder** and open a terminal inside it:
+## Run on your computer
 
-```sh
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
-```
-
-On a Mac use `python3` if `python` is unavailable. For an isolated environment:
+Use Python 3.11 or 3.12. Extract the ZIP, open the extracted project folder, and run:
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
+python3 -m pip install -r requirements.txt
+python3 -m streamlit run app.py
 ```
 
-Windows activation is `.venv\Scripts\activate` from Command Prompt. Streamlit opens a local browser page, usually http://localhost:8501. Leave the terminal running. Stop with Ctrl+C.
+Keep `app.py`, `model.py`, `engine.py`, `features.py`, `scenarios.py`, `requirements.txt`, and the **entire `frontend` folder** together. `frontend/index.html` is required. Upload the extracted contents into the existing GitHub folder containing `app.py`; do not upload the ZIP or create an extra outer folder. Include `tests`, `validation.py`, `local_server.py`, and `evidence` for a complete source submission. Skip `__pycache__`.
 
-**Keep `frontend/index.html` beside the Python files in the supplied folder structure.** The panel needs no npm install, external images, fonts or online JavaScript libraries. The required submission entry point is still `app.py`.
+For an existing Streamlit Community Cloud deployment, retain the connected repository/branch and `app.py` entrypoint. Confirm the V2.0 badge after redeployment. A Discord link preview may retain an older image.
 
-If updating a GitHub/Streamlit Cloud project, upload the entire folder contents, including `engine.py`, `scenarios.py`, and `frontend/index.html`. Replacing only the old `app.py` is insufficient. A live deployment requires you to upload these files to your repository and reboot/redeploy through your existing hosting service. This ZIP does not update an existing deployed app automatically.
-
-## Optional local preview launcher
-
-If Streamlit is unavailable but NumPy is installed, the same HTML panel and Python model also run with:
+Optional local preview, using the same Python engine and frontend:
 
 ```sh
-python local_server.py
+python3 local_server.py
 ```
 
-Open http://127.0.0.1:8502. This launcher binds to localhost only. It is an optional preview alternative, not the Streamlit submission command. It shares the same model, state manager, missions and control handlers. No physics runs in the browser.
+This binds only to localhost, normally http://127.0.0.1:8502. It is a preview alternative; the assignment's main entrypoint remains Streamlit.
 
-## First session
+## New in V3: four interactive functions
 
-1. Start in Free play with AUTO and a 23.5 °C target. Press Start or use Step +5 s / +60 s while paused.
-2. Set playback to 20× or 60× to see the cabin respond. Air particles and rotating symbols pause when time is paused or the pack has no flow.
-3. Switch to MANUAL. The airflow slider directly commands flow. In AUTO it is the controller's maximum flow.
-4. Use Mission library to load Boarding or Deplaning. The passenger heat schedule changes continuously over ten minutes, then holds its final value.
-5. Try a fault mission. Compare commanded/measured flow, compressor power and all four state temperatures before diagnosing.
-6. After a correct diagnosis, switch PACK to ISOLATE, request ground service, and advance 60 simulated seconds. Then switch the pack on again. This is explicitly a ground-training maintenance abstraction, not an in-flight repair.
-7. Pause and save a run. Repeat with another strategy and open Compare runs. Download CSV/JSON before closing the session.
-
-## Scenarios
-
-| Scenario | Scheduled behavior |
+| Menu | What you can do |
 |---|---|
-| Free play | Editable passenger count, environment and equipment; manual fault injection |
-| Boarding | 0 to 180 equivalent passengers linearly over 600 s, then hold |
-| Deplaning | 180 to 0 equivalent passengers linearly over 600 s, then hold |
-| Hot day | Outside cooling air rises from 30 to 40 °C over 300–600 s |
+| **Best settings** | Pause the flight deck, select a minimum supply temperature, and press **Find the best settings**. Review the candidate plot, limits, airflow, pressure ratio, power, COP and temperatures. Press **Apply recommendation** to select those MANUAL settings. |
+| **Competition** | Create a fresh Boarding, Deplaning, Hot day, Energy saver or Cabin cooldown challenge. Run or step two independent aircraft together; control your aircraft's airflow, pressure ratio and pack switch while the other uses AUTO. Compare temperature, comfort, power, COP and energy. Download both complete histories. |
+| **Workshop** | Select one of three compressors, three exchangers and three turbines. Preview performance, cost and mass; set budget/mass limits; install only at flight-deck time zero while paused. Selections change the actual model, limits and subsequent competition hardware. |
+| **Energy flows** | Click live energy ribbons, nodes or internal-work bars. Inspect the governing formula and calculated rate. Ribbon thickness follows absolute power; negative rates reverse direction. Animation runs with the flight-deck simulation. |
+
+Quick buttons for all four are at the top of the Flight deck. A **Pause active run** button appears in the header when the flight deck or competition is running. Only one clock runs automatically at a time. Existing controls, missions, faults, COP, thermodynamics dashboard and exports remain available.
+
+### Optimizer meaning
+
+This is a **current-state, minimum-power grid search**, not a full-mission energy optimizer. It tests pressure ratios 1.20–4.00 in steps of 0.05 and positive airflow commands in steps of 0.05 kg/s up to the installed compressor limit. It chooses the feasible point with lowest external shaft power. A zero-cooling-demand case also considers pack isolation at zero power.
+
+The required cooling is:
+
+`Qrequired = max(0, Qload + Ceff × (Tcabin - Tsetpoint) / 240 s)`.
+
+Constraints: cooling meets that demand; positive shaft input for an active candidate; shaft power does not exceed the installed rating; compressor outlet ≤550 K; supply temperature is above the selected minimum. Default minimum is 0 °C, adjustable from −20 to 20 °C. This constraint does not calculate humidity, ice or condensation.
+
+The search spans the full installed airflow capacity, even if the present user ceiling is lower. **Apply** explicitly changes flow, pressure ratio, pack switch and control mode. It does not silently install equipment or change passenger/weather/shade settings. Changes to flight-deck state or controls expire an unapplied recommendation. Search again after changes. Faults and service must be resolved first. The scatter plot samples the full grid for display; reported totals count every evaluated candidate.
+
+### Competition rules and independence
+
+Each competition starts at time zero in its selected mission using identical installed hardware, initial cabin conditions, mystery seed, shade closure and setpoint. Both receive the same passenger, door, sunlight and outside-temperature schedules. Actual door heat can differ because each cabin has its own temperature.
+
+The player uses MANUAL airflow/pressure ratio and may isolate its pack. AUTO uses the existing healthy-pack feedforward plus temperature-feedback controller, a fixed pressure ratio of 2.00, and the full installed flow ceiling. Its controller is a transparent reference strategy, not an omniscient optimizer. Targets/shades are captured when creating the competition; later flight-deck edits do not change that competition.
+
+Both actors advance on the same simulation clock. A winner is declared only after completion: first require ≥90% time comfortable after the scenario's grace period and zero operating-limit violations, then compare shaft energy between qualifying actors. Less than 0.001 kWh difference is a tie. Turning cooling off cannot win simply by consuming zero energy. Mission-specific pass criteria, such as the Energy saver budget, are shown separately from race qualification.
+
+Fault scenarios are excluded from the competition so AUTO does not gain or lose an unfair maintenance/diagnosis advantage. A new competition replaces previous race results; download them first. Resetting the flight deck, changing its scenario, or installing hardware clears its associated competition. The flight-deck run and competition histories are independent. Global saved-run comparison still stores flight-deck runs; competition has its own JSON export with both full histories and logs.
+
+### Workshop assumptions and effects
+
+All specifications, masses and **design-credit** costs are invented teaching assumptions. No real product performance or prices are claimed.
+
+| Part | Options and physical effects |
+|---|---|
+| Compressor | Standard: ηc 0.80, 3.0 kg/s, 150 kW; efficient: 0.88, 2.4 kg/s, 140 kW; high-capacity: 0.76, 4.0 kg/s, 180 kW. |
+| Exchanger | Standard: nominal effectiveness ×1.00, outside flow 5.0 kg/s; compact: ×0.85, 4.0 kg/s; large: ×1.15, 6.5 kg/s. Effective effectiveness is capped at 0.98 before fault degradation. |
+| Turbine | Standard: ηt 0.85, recovery 0.90; efficient: 0.92 / 0.94; lightweight: 0.78 / 0.87. |
+
+The UI lists each part's mass and design-credit cost. These are used for the chosen design constraints; they do **not** change aircraft drag, cabin heat capacity or aircraft mass dynamics. The installer rejects over-budget/over-mass designs and changes nothing on rejection. Hardware remains fixed within a run and persists across mission resets. Installing equipment resets the active run and clears the previous competition.
+
+The preview compares installed and proposed packs at a common 23.5 °C cabin, 30 °C outside, pressure ratio 2 and 1.5 kg/s, without faults. This is a steady snapshot, not a prediction of mission energy or a guarantee that one design is best at every load. Efficiency and recovery displays use the installed values. Warnings, limits and the optimizer use installed ratings. Existing faults degrade the selected equipment.
+
+### Energy-flow interpretation
+
+The top diagram uses one pack boundary:
+
+`Wexternal + Qcool = QHX + Qrecovery_loss`.
+
+The internal ledger separately shows `Wc`, `Wt` and `ηrecovery Wt`; these must not be added again as external inputs. `Wexternal = Wc - ηrecovery Wt`. Boundary ribbon thickness and internal bar length each scale with power magnitude, using a separate scale for each view. Negative boundary rates reverse the arrow, e.g. negative cooling means the pack heats the cabin. The residual is calculated from the Python rates. No heat/work values are inferred from graphic area.
+
+
+## Previous additions and where to find them
+
+| Feature | Where / how to use it |
+|---|---|
+| Thermodynamics dashboard | Open **Thermodynamics** for state properties, work/heat rates, load breakdown, stored-energy rate, COP, entropy generation, and conservation residuals. |
+| Doors and sunlight | Free play has **Door opening**, **Sunlight**, and **Window shades closed** sliders. Boarding/deplaning schedule open doors for the first 600 s, then close them. Shades remain controllable in missions. |
+| COP gauge | Beside external shaft power on the Flight deck. Also in Thermodynamics, Debrief, CSV/JSON, and saved-run comparison. A dash means undefined, not zero efficiency. |
+| Clickable components | Click a machine on the diagram or its named button below it. The inspector shows inlet/outlet states, work or heat rate, a governing relation, and diagnostic context. |
+| Cabin thermal map | Occupied seats and cabin surfaces change color with cabin temperature. Brighter seats are occupied. Every seat/surface uses the **same single calculated temperature**. |
+| Equipment animation | Swept compressor/turbine blades rotate; particle color follows temperatures and motion speed follows flow. Door exchange has separate particles. Outside-air particles warm after the exchanger; heat-transfer marks move when heat is rejected. |
+| Cockpit warnings | Warning/caution/advisory lights, **Acknowledge**, and optional **Sound ON/OFF**. Acknowledging does not fix a fault. A new occurrence relights; sound defaults off. |
+| Mission briefing | Expand **Mission briefing / operating objectives**, or select a scenario from Missions. Begin run starts the current mission. |
+| Mission debrief | Open **Debrief** anytime, or finish a scored mission. Includes comfort, energy, integrated COP, diagnosis accuracy/response, criteria, event log, and temperature/energy graphs with problem markers. |
+| Guided troubleshooting | In Fault diagnosis: review flow; inspect component states and cabin loads; submit a diagnosis; isolate and request ground service. Feedback connects your selected hypothesis to measurements. |
+| Four states and T–s diagram | Click a numbered state badge or select a State button in Thermodynamics. The corresponding row/point is highlighted. Ideal isentropic outlet references 2s/4s share the current actual component inlet. |
+
+The original controls, three faults, ten scenarios, manual/AUTO operation, eight saved runs per session, comparisons and CSV/JSON exports remain available.
+
+## Suggested demonstration
+
+1. In Free play, use the default AUTO setpoint of 23.5 °C. Inspect the COP gauge and Thermodynamics dashboard.
+2. Select MANUAL and isolate the pack. Increase sunlight; observe solar heat, positive storage rate, and cabin warming. Close the shades and compare.
+3. Set outside air below cabin temperature, open the door, and inspect the **negative** door heat load. Then try hot outside air. Restart cooling as desired.
+4. Load Boarding. Advance to 300 s (90 equivalent passengers), inspect the thermal map and load breakdown, then advance to 600 s and observe doors close.
+5. Use a fault mission or inject a fault in Free play. Turn off training hints to conceal its name. Compare commanded/measured flow and component states; diagnose the cause.
+6. After a correct diagnosis, select PACK ISOLATE, request ground service, and advance 60 s. Switch the pack on. Ground service is a teaching abstraction, not an in-flight maintenance procedure.
+7. Complete the mission, inspect its debrief and event markers, then save the run. Repeat with a different control/shade strategy and compare equivalent missions.
+8. Download CSV/JSON before ending the session. Optional sound requires clicking Sound ON; new unacknowledged warnings/cautions trigger a short tone. Advisories remain silent. Operating-system/browser audio settings may also mute sound.
+
+## Physical model and default assumptions
+
+One dry-air, well-mixed cabin and one air-cycle pack are modeled. Cabin air is recirculated through compressor → heat exchanger → turbine → cabin. A **separate exchanger cooling stream never mixes with the recirculation loop**. Door exchange is a separate, imposed equal inflow/outflow at matched pressure, representing its sensible thermal effect. It is not a pressure-driven door-flow/decompression calculation.
+
+- Fixed volume: 300 m³; initial absolute pressure: 75 kPa.
+- Fixed air inventory: `m = p0 V / (R T0)`; pressure follows `p = m R T / V`.
+- Ideal-air constants: cp = 1005, cv = 718, R = 287 J/(kg K).
+- Air and interior share a temperature; lumped interior capacity = 1,000,000 J/K.
+- Passenger sensible heat = 80 W/equivalent person; default other load = 3 kW.
+- Compressor/turbine isentropic efficiencies = 0.80 / 0.85; useful turbine work recovery = 0.90.
+- Nominal exchanger cooling flow = 5 kg/s; effectiveness defaults to 0.80.
+- Default sunlight = 600 W/m² and shade closure = 50%; free-play doors initially closed.
+- Fully open door exchange = 0.4 kg/s in **each direction**, multiplied by fractional opening.
+- Equivalent solar area = 12 m²; net glazing gain factor = 0.35; shade closure reduces this modeled gain linearly to zero.
+
+Door-flow coefficient, equivalent glazing area/gain and efficiencies are project assumptions, not aircraft specifications. Solar heat is added directly to the lumped cabin; solar wall-storage lag is not modeled.
+
+Workshop choices override the stated default component efficiencies, outside flow, recovery fraction and flow/power limits.
+
+### Component and cabin equations
+
+All temperatures inside the equations are kelvin. Heat and work quantities with a rate interpretation are watts.
+
+```text
+T2 = T1 [1 + (rp^(R/cp) - 1)/eta_c]
+Qhx = eps_effective min(mdot, mdot_outside) cp (T2 - Toutside)
+T3 = T2 - Qhx/(mdot cp)
+T4 = T3 [1 - eta_t (1 - rp^(-R/cp))]
+Wc = mdot cp (T2 - T1)
+Wt = mdot cp (T3 - T4)
+Wexternal = Wc - eta_recovery Wt
+Qcool = mdot cp (Tcabin - T4)
+Qdoor = 0.4 door_open cp (Toutside - Tcabin)
+Qsun = solar_wm2 × 12 × 0.35 × (1 - shade)
+Qload = passengers × 80 + Qother + Qdoor + Qsun
+(m cv + Cinterior) dTcabin/dt = Qload - Qcool
+```
+
+The door contribution is signed: colder outside air removes heat; warmer air adds heat. Equal inlet/outlet exchange and recirculation preserve cabin mass. No pressure equalization is inferred from the imposed door flow.
+
+RK4 integrates temperature and cumulative load, cooling, external work, exchanger rejection, recovery loss, turbine work, door enthalpy and solar gain. Internal steps default to at most 1 s, splitting at schedule/service boundaries. The history contains every internal step; display graphs are sampled every fifth stored row plus the final row. Event markers use recorded simulation times.
+
+Cabin residual: `Ceff (T - Tinitial) - (Eload - Ecooling)`.
+Overall residual: `Ceff (T - Tinitial) - (Eload + Eexternal - Ehx - Erecovery_loss)`.
+The load integral **already includes** door and solar terms; do not add their separate integrals again.
+
+### COP and state properties
+
+With the installed equipment values, current cooling COP is `Qcool / Wexternal` only when both cooling and external shaft input are positive. Run COP is the ratio of integrated cooling to integrated external shaft work, not an arithmetic average of instantaneous COP. COP is dimensionless and can exceed one. The gauge rescales its range while displaying the actual value. These values exclude fan/motor electrical losses and are not whole-aircraft fuel efficiency.
+
+Relative state properties use a common reference Tref = 273.15 K and pref = 100 kPa:
+
+```text
+h - href = cp (T - Tref)
+s - sref = cp ln(T/Tref) - R ln(p/pref)
+```
+
+The T–s diagram connects the calculated four states schematically. It is not a resolved irreversible process path, and its enclosed area is not used to infer heat/work. The hollow 2s and 4s markers are ideal isentropic outlets from the same actual states 1 and 3, respectively. They do not constitute a separately solved ideal cycle. With no pack flow, all displayed pack states collapse to the cabin return state.
+
+The compressor and turbine entropy-generation rates are `mdot (sout - sin)` for their adiabatic control volumes. Exchanger generation includes **both constant-pressure air streams**: `mdot cp ln(T3/T2) + mdot_outside cp ln(Toutside_exit/Toutside_inlet)`. Cabin/door mixing entropy and whole-system exergy are not calculated.
+
+### AUTO and missions
+
+AUTO uses a healthy-pack estimate of cooling per kg/s, feedforward for total heat load (including doors and sunlight), and cabin-temperature feedback with a 240 s response time. Flow is clamped between zero and the selected ceiling. The controller does not know the hidden fault. MANUAL applies the requested flow directly.
+
+| Scenario | Schedule |
+|---|---|
+| Free play | Initial 28 °C; all environment inputs editable; fault injection available |
+| Boarding | Initial 24 °C; equivalent passengers 0→180 linearly over 600 s, then hold; doors open until 600 s; sunlight 750 W/m² |
+| Deplaning | Initial 24 °C; passengers 180→0 over 600 s, then hold; doors open until 600 s; sunlight 750 W/m² |
+| Hot day | Initial 24 °C; outside air 30→40 °C over 300–600 s; sunlight 900 W/m² |
 | Compressor recovery | Compressor trip at 240 s |
-| Blocked exchanger | Heat-exchanger blockage at 240 s |
-| Airflow recovery | Flow restriction at 240 s |
-| Mystery fault | One seeded, hidden equipment fault at 240 s |
-| Energy saver | Stay comfortable using at most 7.5 kWh over 20 min |
-| Cabin cooldown | Reach 25 °C from 32 °C by 10 min, then maintain comfort |
+| Blocked exchanger | Exchanger blockage at 240 s |
+| Airflow recovery | Airflow restriction at 240 s |
+| Mystery fault | One repeatable seeded fault at 240 s, name concealed by default |
+| Energy saver | Maintain comfort using ≤7.5 kWh in 1200 s |
+| Cabin cooldown | Initial 32 °C; reach ≤25 °C by 600 s, then maintain comfort |
 
-Free play starts at 28 °C. Other missions start at 24 °C except Cabin cooldown. Occupancy ramps prescribe heat generation. Doors and ventilation are not modeled; cabin air mass does not grow when passengers board. Fractional counts represent a continuous equivalent occupancy load, and the display shows one decimal during the ramps.
+Unless specified otherwise, missions use 100 passengers, 30 °C outside air, 600 W/m² sunlight and closed doors. Shades remain user-controlled; default closure is 50%. All runs last up to 1200 s. Occupancy changes prescribe heat generation, not cabin air inventory.
 
-## Model
+Comfort score is 100 from 22–25 °C, falling 20 percentage points per degree outside the band and clamped to zero. It is a temperature-only teaching score, not PMV. Time comfortable uses interpolated band crossings and is separate from average comfort score. Mission grace is 120 s except cooldown (600 s).
 
-`model.py` contains the thermodynamics. `scenarios.py` contains schedules. `engine.py` advances the system and manages scoring, faults, diagnosis and saved runs. `app.py` supplies the Streamlit bridge. `frontend/index.html` contains the HTML/CSS/JavaScript panel and illustrative SVG animation.
+Pass requires completion, ≥90% evaluated comfort time, zero recorded equipment/cabin-limit violations, and normalized energy residual <1e-6. Fault missions require correct diagnosis and completed service; Energy saver and cooldown add their stated targets. Free play is not scored. Debrief remains provisional until completion.
 
-The previous sealed-cabin assumptions remain: ideal dry air, fixed cabin mass and 300 m³ volume, initial 75 kPa absolute pressure, cp = 1005 J/(kg K), cv = 718 J/(kg K), and a 1,000,000 J/K lumped interior capacity. Cabin pressure changes with temperature. Compressor/turbine isentropic efficiencies are 0.80/0.85. Useful shaft recovery is 90%; the rest goes outside. Outside cooling flow is nominally 5 kg/s.
+Illustrative limits: compressor outlet 550 K, external shaft power at the installed rating (default 150 kW), cabin 15–32 °C. Subfreezing supply produces a dry-air advisory but no icing calculation. A 200–360 K model-domain limit stops a run.
 
-- Cabin mass: `m = p0 V / (R T0)`.
-- Cabin storage: `Ceff = m cv + Cinterior`.
-- Cabin balance: `Ceff dT/dt = N × 80 + Qother − mdot cp (Tcabin − Tsupply)`.
-- Compressor: `T2 = T1 [1 + (rp^(R/cp) − 1)/eta_c]`.
-- Heat exchanger: `Qhx = eps min(mdot, mdot_outside) cp (T2 − Toutside)`.
-- Turbine: `T4 = T3 [1 − eta_t (1 − rp^(−R/cp))]`.
-- External shaft demand: `Wext = Wcompressor − 0.90 Wturbine`.
+### Faults, warnings and guidance
 
-Temperatures inside the calculations are kelvin. Heat and power quantities above are rates. Energy histories integrate the corresponding rates. RK4 uses internal steps no greater than 1 simulated second by default, splitting exactly at schedule and service boundaries. Integrals of load, cooling, external shaft work, heat rejection, recovery loss and turbine work support first-law checks.
+Compressor trip isolates the pack and sets flow/work to zero. Exchanger blockage scales both effectiveness and outside cooling flow to 35% of nominal. Airflow restriction scales actual circulating flow to 35% of command. These imposed factors do not predict mechanical failure progression.
 
-AUTO uses a healthy-pack estimate of cooling per kg/s plus temperature feedback with a 240 s response time scale. It clamps demand between zero and the selected flow ceiling. The controller does not know a hidden fault. It is a simplified feedforward/proportional controller, not a certified control law. MANUAL applies the chosen flow directly.
-
-## Faults and diagnosis
-
-- **Compressor trip:** isolates the pack. Actual pack flow and compressor/turbine power become zero.
-- **Heat-exchanger blockage:** effective heat-exchanger effectiveness and outside cooling flow each fall to 35% of nominal. Heat rejection changes and the supply warms.
-- **Airflow restriction:** actual circulating flow falls to 35% of its command. Flow mismatch appears on the instruments.
-
-These are imposed teaching faults with declared severity factors, not predictions of failure mechanisms. Training hints reveal the active fault and explain its clues. Diagnosis mode conceals the name until correctly identified. The Mystery fault seed repeats the same hidden fault, useful for controlled comparisons. The event log records commands and diagnosis attempts. Ground service takes 60 simulated seconds and requires a correct diagnosis plus pack isolation.
-
-## Comfort and engineering feedback
-
-The instantaneous comfort score is 100% from 22 to 25 °C. Outside that band it falls 20 percentage points per degree, clamped to 0%. This is temperature-only feedback, not PMV or a physiological comfort model.
-
-**Time comfortable** is different: it measures the fraction of evaluated simulation time inside 22–25 °C, using linear interpolation across ≤1 s internal steps. **Average comfort score** is a time average of the instantaneous teaching score.
-
-Mission pass requires completion, at least 90% time comfortable after the mission grace period, no equipment/safety-limit violations and normalized energy residual below 10⁻⁶. Grace is 120 s for most missions and 600 s for cooldown. Fault missions also require correct diagnosis and completed ground service. Energy saver requires ≤7.5 kWh; cooldown requires reaching ≤25 °C by 600 s. Among passing strategies, compare energy use to improve efficiency. There are no arbitrary game points.
-
-Assumed equipment limits are 550 K compressor exit and 150 kW external shaft demand. Cabin limits are 15–32 °C. Subfreezing supply creates a warning, but no icing calculation. Leaving the 200–360 K cabin model domain stops a run. These limits are educational assumptions, not aircraft operating specifications.
-
-Saved cases are independent copies of run histories and their initial settings. Reset preserves them; Clear saved runs removes them. Up to eight cases are kept per session. Compare equivalent scenarios, durations, seeds and comfort objectives. CSV contains the full run history; JSON includes controls, action/diagnosis log and performance metrics. Export before ending the session.
+Warning acknowledgement preserves the active cause and records awareness. Cleared warnings rearm if they recur. Advisory messages do not sound. Sound is generated locally through Web Audio after explicit user activation; no external audio is downloaded. A generic PACK FAULT annunciation does not reveal a hidden fault's identity. Guided inspection does not itself diagnose or repair equipment. A correct diagnosis, pack isolation and 60 simulated seconds of ground service are required to clear a fault.
 
 ## Verification
 
 ```sh
-python validation.py
-```
-
-Optional frontend logic test, if Node is available:
-
-```sh
+python3 validation.py
 node tests/frontend_unit_test.js
 ```
 
-The Python suite verifies analytical component/cabin solutions, integrated energy, linear passenger schedules and their total heat, solver step-size convergence, all fault effects, comfort calculation, diagnosis/service guards, export, independent saved cases, mission feasibility and the actual local HTTP API.
+The Python suite additionally checks the optimizer against an independent analytical solution, stale/apply behavior, infeasibility, all 27 hardware combinations, transactional installation, capacities, fair competition clocks/controls, zero-energy disqualification, signed energy flows and HTTP feature workflows. It also checks component/cabin analytical solutions, balances, time-step convergence, passenger ramps, all missions, faults, diagnosis/service rules, exports, actual local HTTP API, signed door exchange, solar/shade response, exact door-closing boundaries, state entropy/isentropic references, both-stream exchanger entropy generation, COP definitions, warning acknowledgement/rearming and strict JSON serialization.
 
-The JavaScript test runs the real frontend code against a small DOM shim. It checks rendering logic and control messages, including mission input locking and comparison tables. **It does not prove browser layout, animation timing, downloads or the real Streamlit component bridge.**
+The JavaScript suite executes the real frontend with DOM and Web Audio doubles. It checks controls, component inspection, T–s selection, COP/undefined display, thermal colors, mission locks/briefing, debrief event markers, comparison, optional audio/repeat suppression, optimizer search/apply/stale states, competition controls, equipment preview/budget/install and clickable energy-flow entries.
 
-The authoring environment has NumPy but cannot install Streamlit. The local Chromium wrapper points to a missing executable, and the separate cloud browser cannot reach this workspace's localhost. Therefore actual browser and Streamlit runtime acceptance remain pending. The included evidence identifies passing tests and skips honestly; no application screenshot is claimed.
+**Verification limitation:** this environment lacks Streamlit and a working Chromium executable. The Streamlit smoke test is explicitly skipped. DOM/audio tests do not establish browser layout, audible sound, SVG timing, real downloads or the actual Streamlit bridge. Full Streamlit/browser acceptance remains pending on a computer with those capabilities. Static SVG inspection is not a browser screenshot. See `evidence` for actual results.
 
-After launching on your machine, check Start/Pause, animated colors, manual controls, boarding/deplaning, fault diagnosis and service, mission scoring, two saved runs and CSV/JSON downloads. Verify the display at your intended presentation size.
+Before presentation, launch through Streamlit and check the V2.0 badge, all menu pages, Start/Pause, COP gauge, sliders, component/state clicks, thermal colors, doors closing at 600 s, fault inspection/diagnosis/service, optional sound/acknowledge, mission completion/debrief, two saved runs and CSV/JSON downloads at your presentation window size.
 
-## Scope and reporting
+## Scope and report consistency
 
-The schematic resembles an aircraft control panel, but does not replicate the dual-pack architecture in the reference images. This upgrade implements the six numbered features, not all optional brainstorm additions. There is one uniform cabin temperature and one pack. No humidity, latent passenger heat, condensation, icing protection, fresh-air ventilation, door exchange, separate cabin zones, detailed wall conduction, duct pressure losses, or motor/fan electrical losses are modeled.
+No humidity, latent heat, condensation, icing protection, aircraft ventilation/pressure regulation, decompression, separate cabin zones, detailed wall conduction, duct pressure losses, or fan/motor electric losses are modeled. Animations are schematic, not CFD or rotor-speed predictions.
 
-The previous app, parameter studies and report are preserved separately. New control laws, faults and mission schedules mean those earlier results should not be relabeled as results of this upgrade. Rerun the relevant investigations when updating the report/presentation.
+**V3 hardware choices change numerical results; V2 already introduced door/solar loads.** The earlier report and studies predate door/solar heat loads. Rerun investigations with explicitly stated door, sunlight and shade settings before claiming those numbers describe V3. Set sunlight and door opening to zero to reproduce the earlier no-solar/no-door physical assumptions. Use standard hardware as well as zero sunlight/door opening when reproducing the earliest assumptions. The report itself is not edited in this app package.
 
-References for the component relations and UI bridge:
-- NASA compressor thermodynamics: https://www.grc.nasa.gov/www/k-12/airplane/compth.html
-- NASA power turbine thermodynamics: https://www.grc.nasa.gov/www/k-12/airplane/powtrbth.html
+References:
+- NASA ideal-gas entropy and isentropic compression: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/isentrophic-compression/
+- NASA compressor relations: https://www.grc.nasa.gov/www/k-12/airplane/compth.html
+- NASA turbine relations: https://www.grc.nasa.gov/www/k-12/airplane/powtrbth.html
+- ASHRAE thermodynamics and refrigeration cycles: https://handbook.ashrae.org/Handbooks/F25/SI/f25_Ch02/f25_Ch02_si.aspx
 - Streamlit fragments: https://docs.streamlit.io/develop/api-reference/execution-flow/st.fragment

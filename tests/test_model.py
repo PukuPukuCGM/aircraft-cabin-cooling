@@ -39,7 +39,7 @@ class ModelTests(unittest.TestCase):
     def test_pack_off_analytical_heating(self):
         sim=Simulator();sim.handle('controls',{'changes':{'on':False}})
         start=sim.state[0];sim.advance(120)
-        expected=start+(100*80+3000)*120/sim.settings.capacity
+        expected=start+(100*80+3000+600*12*.35*.5)*120/sim.settings.capacity
         self.assertAlmostEqual(sim.state[0],expected,places=8)
         self.assertEqual(sim.row()['energy_kwh'],0.)
 
@@ -50,7 +50,7 @@ class ModelTests(unittest.TestCase):
         beta=1-s.turbine_eta*(1-c['ratio']**(-R/CP))
         k=c['flow']*CP*(1-beta*(1-c['effectiveness'])*alpha)
         b=c['flow']*CP*beta*c['effectiveness']*(c['outside_c']+273.15)
-        equilibrium=(11000+b)/k
+        equilibrium=(11000+600*12*.35*.5+b)/k
         expected=equilibrium+(sim.state[0]-equilibrium)*math.exp(-k*600/s.capacity)
         for _ in range(5):sim.advance(120)
         self.assertAlmostEqual(sim.state[0],expected,places=8)
@@ -64,7 +64,8 @@ class ModelTests(unittest.TestCase):
         for scenario in ['Boarding','Deplaning']:
             sim=Simulator();sim.reset(scenario)
             for _ in range(5):sim.advance(120)
-            self.assertAlmostEqual(sim.state[1],6120000.,places=5)
+            self.assertAlmostEqual(sim.state[1]-sim.state[7]-sim.state[8],6120000.,places=5)
+            self.assertAlmostEqual(sim.state[8],750*12*.35*.5*600,places=5)
             self.assertLess(abs(sim.row()['overall_error_j']),1e-4)
             self.assertLess(abs(sim.row()['cabin_error_j']),1e-4)
             self.assertEqual(sim.row()['mass_kg'],sim.settings.mass)
