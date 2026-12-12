@@ -1,4 +1,6 @@
-# Aircraft Cabin Cooling — V3.0 Design and Competition Lab
+# Aircraft Cabin Cooling — V4.1 Continuous Motion and Mission Scenes
+
+Streamlit application for AME 310. Look for the **V4.1** badge next to the title to confirm the new interface is running.
 
 ## Run on your computer
 
@@ -9,9 +11,9 @@ python3 -m pip install -r requirements.txt
 python3 -m streamlit run app.py
 ```
 
-Keep `app.py`, `model.py`, `engine.py`, `features.py`, `scenarios.py`, `requirements.txt`, and the **entire `frontend` folder** together. `frontend/index.html` is required. Upload the extracted contents into the existing GitHub folder containing `app.py`; do not upload the ZIP or create an extra outer folder. Include `tests`, `validation.py`, `local_server.py`, and `evidence` for a complete source submission. Skip `__pycache__`.
+Keep `app.py`, `model.py`, `engine.py`, `features.py`, `scenarios.py`, `requirements.txt`, and the **entire `frontend` folder** together. Both `frontend/index.html` and `frontend/animation.js` are required. Upload the extracted contents into the existing GitHub folder containing `app.py`; do not upload the ZIP or create an extra outer folder. Include `tests`, `validation.py`, `local_server.py`, and `evidence` for a complete source submission. Skip `__pycache__`.
 
-For an existing Streamlit Community Cloud deployment, retain the connected repository/branch and `app.py` entrypoint. Confirm the V2.0 badge after redeployment. A Discord link preview may retain an older image.
+For an existing Streamlit Community Cloud deployment, retain the connected repository/branch and `app.py` entrypoint. Confirm the V4.1 badge after redeployment. A Discord link preview may retain an older image.
 
 Optional local preview, using the same Python engine and frontend:
 
@@ -21,7 +23,38 @@ python3 local_server.py
 
 This binds only to localhost, normally http://127.0.0.1:8502. It is a preview alternative; the assignment's main entrypoint remains Streamlit.
 
-## New in V3: four interactive functions
+## V4.1 alignment correction
+
+- Compressor particles now follow an outward clockwise spiral about the **same center used to rotate its impeller**. Turbine particles follow an inward counterclockwise spiral about its rotor center. A visible guide explains each passage; the inlet-eye and axial exhaust are projected into the front cutaway. These are teaching schematics, not computed internal streamlines.
+- The exchanger's copper passage is now one connected three-pass route. Both the visible tube and its particles use the same geometry, from the inlet header to the outlet header.
+- Particles have a common 36-unit spacing across connected ducts and components, avoiding doubled/clumped dots at ports.
+- Outside air changes color progressively **inside the fin bank**, interpolating between its inlet and outlet temperatures. Heat-transfer marks are attached to the fins and pulse in place, replacing the floating orange marks.
+- Rotor pivots, route centers and drawn guides share geometry definitions; regression checks verify the actual mounted SVG guides and pivots. The animation script URL includes a V4.1 cache marker.
+
+## V4 visual feedback and continuous motion
+
+- One browser-local `requestAnimationFrame` clock integrates particle distance and rotor angle. Incoming model readings update speed targets, without restarting phase. Positive speed changes ease over approximately 0.24 seconds. Simulated playback speed changes the physical mission clock; rotor speed remains an illustrative function of measured airflow, not physical RPM.
+- Pause holds the drawing; resume continues from the same position. Pack trip/zero flow stops its rotors and particles. Door exchange can continue independently while the pack is isolated. Hidden/suspended tabs do not accumulate a large visual jump, and motion holds after 5 seconds without running-model updates. Reduced-motion preferences show live static readings.
+- Scroll housings, inlet bells, flanges, fixed vanes, casing bolts and swept impellers replace the rectangular compressor/turbine symbols. The exchanger shows finned passages. Colored particles also cross equipment cutaways.
+- Four numbered, clickable state cards have their own row, separated from machine bodies and process ducts. Leader lines identify the measurement location.
+- A separate lower lane shows the **outside-air face of the same exchanger**, with ambient intake, fin bank and heated exhaust. The dashed arrow joining the two views means heat transfer only; outside air does not enter the cabin loop.
+
+| Mission | Live visual cues |
+|---|---|
+| Boarding | Green boarding bridge, people entering, door angle, filling seats and boarded-passenger progress. At 600 s the door closes and the people stop. |
+| Deplaning | Purple exit scene, people leaving, emptying seats and deplaned-passenger progress; door closes at 600 s. |
+| Hot day | Warm backdrop, temperature-dependent heat waves, actual ambient-temperature progress, sunlight/shade cues. |
+| Compressor recovery | Ground-support cart, scheduled compressor focus, measured/commanded flow gauge, onset/service/recovery phases; a trip stops the rotors. |
+| Blocked exchanger | Exchanger focus, ground support, live flow gauge and service phase. Exchanger fault tint follows the disclosed training label. |
+| Airflow recovery | Flow-comparison gauge, ground-support scene and disturbance/recovery phases. The gauge falls as measured flow is restricted. |
+| Mystery fault | Diagnostic scene and instruments; no component highlight or hidden fault identity in the new scene. Diagnose from observable readings. |
+| Energy saver | A budget symbol drains with actual cumulative energy; the phase strip reports kWh used and remaining from 7.5 kWh. |
+| Cabin cooldown | Cooling arrows fade as the cabin approaches 25 °C; progress follows calculated temperature. |
+| Free play | Ground-lab scene with live occupancy and all manual environment controls. |
+
+The visuals describe the existing V3 ground-training model. These changes add no CFD, aircraft altitude effects or separate cabin temperature zones. The numerical equations and mission schedules are unchanged. Mission titles show the scheduled exercise; they are not an automatic diagnosis of an active fault.
+
+## Retained from V3: four interactive functions
 
 | Menu | What you can do |
 |---|---|
@@ -203,6 +236,7 @@ Warning acknowledgement preserves the active cause and records awareness. Cleare
 ```sh
 python3 validation.py
 node tests/frontend_unit_test.js
+node tests/animation_test.js
 ```
 
 The Python suite additionally checks the optimizer against an independent analytical solution, stale/apply behavior, infeasibility, all 27 hardware combinations, transactional installation, capacities, fair competition clocks/controls, zero-energy disqualification, signed energy flows and HTTP feature workflows. It also checks component/cabin analytical solutions, balances, time-step convergence, passenger ramps, all missions, faults, diagnosis/service rules, exports, actual local HTTP API, signed door exchange, solar/shade response, exact door-closing boundaries, state entropy/isentropic references, both-stream exchanger entropy generation, COP definitions, warning acknowledgement/rearming and strict JSON serialization.
@@ -211,7 +245,13 @@ The JavaScript suite executes the real frontend with DOM and Web Audio doubles. 
 
 **Verification limitation:** this environment lacks Streamlit and a working Chromium executable. The Streamlit smoke test is explicitly skipped. DOM/audio tests do not establish browser layout, audible sound, SVG timing, real downloads or the actual Streamlit bridge. Full Streamlit/browser acceptance remains pending on a computer with those capabilities. Static SVG inspection is not a browser screenshot. See `evidence` for actual results.
 
+Before presentation, launch through Streamlit and check the V4.1 badge, all menu pages, Start/Pause, COP gauge, sliders, component/state clicks, thermal colors, doors closing at 600 s, fault inspection/diagnosis/service, optional sound/acknowledge, mission completion/debrief, two saved runs and CSV/JSON downloads at your presentation window size.
 
+## Scope and report consistency
+
+No humidity, latent heat, condensation, icing protection, aircraft ventilation/pressure regulation, decompression, separate cabin zones, detailed wall conduction, duct pressure losses, or fan/motor electric losses are modeled. Animations are schematic, not CFD or rotor-speed predictions.
+
+**V3 hardware choices change numerical results; V2 already introduced door/solar loads.** The earlier report and studies predate door/solar heat loads. Rerun investigations with explicitly stated door, sunlight and shade settings before claiming those numbers describe the current model. V4 preserves V3 numerical results for identical conditions. Set sunlight and door opening to zero to reproduce the earlier no-solar/no-door physical assumptions. Use standard hardware as well as zero sunlight/door opening when reproducing the earliest assumptions. The report itself is not edited in this app package.
 
 References:
 - NASA ideal-gas entropy and isentropic compression: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/isentrophic-compression/

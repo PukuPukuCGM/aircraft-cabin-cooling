@@ -26,6 +26,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path in ('/','/index.html'): self.reply(200,INDEX.read_bytes(),'text/html')
+        elif self.path.split('?',1)[0]=='/animation.js': self.reply(200,(INDEX.parent/'animation.js').read_bytes(),'application/javascript')
         elif self.path=='/api/state':
             with lock: self.reply(200,simulation.payload())
         elif self.path=='/favicon.ico': self.reply(204,b'')

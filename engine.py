@@ -16,12 +16,12 @@ from scenarios import SCENARIOS, environment, timeline, objectives
 from features import (DEFAULT_HARDWARE,CATALOG,RACE_SCENARIOS,configure,design_preview,
                       optimize,fingerprint,Competition,energy_flows)
 
-VERSION='3.0 · Design and competition lab'
+VERSION='4.1 · Aligned component airflow'
 
 
 class Simulator:
     def __init__(self):
-        self.schema_version=3
+        self.schema_version=4
         self.hardware=dict(DEFAULT_HARDWARE)
         self.cases=[]
         self.serial=0

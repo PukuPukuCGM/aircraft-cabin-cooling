@@ -74,8 +74,8 @@
   },
   "running": false,
   "speed": 20.0,
-  "version": "3.0 \u00b7 Design and competition lab",
-  "run_id": "b07feeee78e14be4b621f18c6cbdc946",
+  "version": "4.1 \u00b7 Aligned component airflow",
+  "run_id": "41795f4adbf3483ab81bff27f3e08399",
   "thermo": {
     "states": [
       {
@@ -492,7 +492,7 @@
   },
   "optimizer": {
     "applied": false,
-    "token": "60d56b6390029f69035ee57a38c88c8bd1676075c326d0d48e96b4cf7662905b",
+    "token": "0f0271f0ac89c7bf97855b37d3c673ab9457af542b74827dd5e99add9d875f8b",
     "at_s": 60.0,
     "required_kw": 29.59193141552148,
     "load_kw": 12.26,
@@ -5648,7 +5648,7 @@
     "stale": false
   },
   "competition": {
-    "id": "4abb4fb6429140dcb41c709e21aaca74",
+    "id": "34e01023cfa0452f8f11665b5b4a1ea1",
     "scenario": "Boarding",
     "time_s": 60.0,
     "duration": 1200,
@@ -6587,8 +6587,8 @@
     },
     "running": false,
     "speed": 20.0,
-    "version": "3.0 \u00b7 Design and competition lab",
-    "run_id": "7eaeaee12d494dda8ed1277bc76a649f",
+    "version": "4.1 \u00b7 Aligned component airflow",
+    "run_id": "85ecb28dbfdb4cf59f36c9a80d0cade8",
     "thermo": {
       "states": [
         {

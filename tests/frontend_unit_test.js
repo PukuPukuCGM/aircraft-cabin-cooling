@@ -36,10 +36,11 @@ const doc={body:descendants(root).find(e=>e.tagName==='body'),documentElement:de
  getElementById:id=>descendants(root).find(e=>e.id===id),createElement:tag=>new Element(tag),createElementNS:(ns,tag)=>new Element(tag),
  createTextNode:text=>({textContent:String(text),children:[]}),querySelectorAll:selector=>{const parts=selector.split(' ');return descendants(root).filter(el=>matches(el,parts.at(-1))&&(parts.length===1||(()=>{let p=el.parentNode;while(p){if(matches(p,parts[0]))return true;p=p.parentNode;}return false;})()));}};
 const messages=[],listeners={};const parent={postMessage:m=>messages.push(m)};
-const window={parent,addEventListener:(n,fn)=>listeners[n]=fn};
+const animationFrames=[];
+const window={parent,addEventListener:(n,fn)=>listeners[n]=fn,requestAnimationFrame:fn=>{animationFrames.push(fn);return animationFrames.length;}};
 const context={document:doc,window,ResizeObserver:class{observe(){}},setInterval(){},setTimeout(){},clearTimeout(){},
  URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},Blob,console,Date,confirm:()=>true};
-vm.createContext(context);vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context,{filename:'frontend/index.html'});
+vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/animation.js'),'utf8'),context,{filename:'frontend/animation.js'});vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context,{filename:'frontend/index.html'});
 const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'../evidence/frontend_fixture.json'),'utf8'));
 function render(payload){listeners.message({source:parent,data:{type:'streamlit:render',args:{payload}}});}
 render(fixture);
@@ -156,6 +157,55 @@ assert.ok(doc.getElementById('energy-flow-title').textContent.includes('Cabin he
 assert.ok(doc.getElementById('energy-flow-equation').textContent.includes('cp'));
 assert.ok(doc.getElementById('energy-flow-residual').textContent.includes('Boundary residual'));
 if(saveReviewSvg)for(const id of ['energy-flow-chart','optimizer-chart','race-player-plane','race-auto-plane','race-temperature','race-energy'])saveReviewSvg(id);
+
+// V4: drive the real RAF loop, with one scheduled callback at every frame.
+function frameAt(t){assert.equal(animationFrames.length,1,'one animation loop');animationFrames.shift()(t);assert.equal(animationFrames.length,1,'no loop duplication');}
+const live=JSON.parse(JSON.stringify(fixture));live.running=true;render(live);
+frameAt(0);frameAt(16);frameAt(32);
+const rotor=doc.getElementById('compressor-rotor'),startAngle=rotor.getAttribute('transform');
+for(let i=3;i<65;i++){if(i%3===0)render(live);frameAt(i*16);}
+assert.notEqual(rotor.getAttribute('transform'),startAngle,'payload updates do not freeze rotation');
+const movingAngle=rotor.getAttribute('transform');live.running=false;render(live);frameAt(1056);frameAt(1072);
+assert.equal(rotor.getAttribute('transform'),movingAngle,'pause freezes at current angle');
+live.running=true;render(live);frameAt(1088);frameAt(1104);assert.notEqual(rotor.getAttribute('transform'),movingAngle);
+const stopped=JSON.parse(JSON.stringify(live));stopped.row.actual_flow=0;render(stopped);
+stopped.row.door_flow=.4;stopped.row.door_open=1;render(stopped);
+assert.ok(vm.runInContext("motionClock.channels['door-in-path'].target>0",context),'door flow remains independent of pack');
+const stoppedAngle=rotor.getAttribute('transform');frameAt(1120);frameAt(1136);assert.equal(rotor.getAttribute('transform'),stoppedAngle,'zero flow stops rotors');
+assert.equal(doc.getElementById('particles').children.some(x=>x.children.length),false,'no SMIL particles');
+for(const dot of doc.getElementById('particles').children){assert.ok(Number.isFinite(Number(dot.getAttribute('cx'))));assert.ok(Number.isFinite(Number(dot.getAttribute('cy'))));}
+render(live);doc.hidden=true;frameAt(1152);const hiddenAngle=rotor.getAttribute('transform');frameAt(1168);assert.equal(rotor.getAttribute('transform'),hiddenAngle);doc.hidden=false;
+frameAt(1184);frameAt(1200);assert.notEqual(rotor.getAttribute('transform'),hiddenAngle);
+const themes=new Set();
+for(const mission of fixture.scenarios){const scene=JSON.parse(JSON.stringify(fixture));scene.scenario=mission.name;render(scene);themes.add(doc.getElementById('mission-scene').getAttribute('data-theme'));if(saveReviewSvg){saveReviewSvg('system');fs.copyFileSync(path.join(process.env.SVG_REVIEW_DIR,'system.svg'),path.join(process.env.SVG_REVIEW_DIR,mission.name.replaceAll(' ','_')+'.svg'));}}
+const reversed=JSON.parse(JSON.stringify(fixture));reversed.row.hx_w=-1000;render(reversed);assert.equal(doc.getElementById('heat-only-label').textContent,'HEAT ONLY ↑');
+assert.equal(themes.size,10,'all ten missions have distinct scene identities');
+const scene=JSON.parse(JSON.stringify(fixture));scene.scenario='Boarding';scene.time_s=300;scene.row.passengers=90;scene.row.door_open=1;render(scene);
+assert.equal(doc.getElementById('mission-bridge').getAttribute('visibility'),'visible');
+assert.equal(doc.getElementById('bridge-label').textContent,'BOARD →');assert.equal(doc.getElementById('scene-progress').style.width,'50%');
+scene.scenario='Deplaning';render(scene);assert.equal(doc.getElementById('bridge-label').textContent,'← EXIT');
+scene.time_s=600;scene.row.passengers=0;scene.row.door_open=0;render(scene);assert.equal(doc.getElementById('mission-travelers').getAttribute('visibility'),'hidden');
+scene.scenario='Energy saver';scene.row.energy_kwh=3.75;render(scene);assert.equal(doc.getElementById('battery-charge').getAttribute('width'),'54');
+scene.scenario='Mystery fault';scene.fault_active=true;scene.training=false;scene.identified=false;render(scene);
+assert.equal(doc.getElementById('component-compressor').getAttribute('data-focus'),'false');assert.equal(doc.getElementById('component-heat_exchanger').getAttribute('data-focus'),'false');
+assert.ok(doc.getElementById('scene-summary').textContent.includes('does not reveal'));
+if(saveReviewSvg){const snapshots=JSON.parse(fs.readFileSync(path.join(__dirname,'../evidence/mission_scenes.json'),'utf8'));for(const [name,payload]of Object.entries(snapshots)){render(payload);frameAt(1300);saveReviewSvg('system');fs.copyFileSync(path.join(process.env.SVG_REVIEW_DIR,'system.svg'),path.join(process.env.SVG_REVIEW_DIR,name.replaceAll(' ','_')+'_active.svg'));}}
+render(fixture);
+// Actual mounted SVG paths must be the same paths sampled by the particles.
+const geometry=require('../frontend/animation.js');
+for(const [id,points]of Object.entries(geometry.ROUTES))assert.equal(doc.getElementById(id).getAttribute('d'),geometry.routeD(points));
+assert.equal(doc.getElementById('exchanger-passage-inner').getAttribute('d'),doc.getElementById('exchanger-core-path').getAttribute('d'));
+for(const rotor of geometry.ROTORS){
+ const ring=doc.getElementById(rotor.id+'-ring'),eye=doc.getElementById(rotor.id+'-eye');
+ assert.equal(Number(ring.getAttribute('cx')),rotor.cx);assert.equal(Number(ring.getAttribute('cy')),rotor.cy);
+ assert.equal(Number(eye.getAttribute('cx')),rotor.cx);assert.equal(Number(eye.getAttribute('cy')),rotor.cy);
+ assert.ok(doc.getElementById(rotor.id+'-rotor').getAttribute('transform').endsWith(` ${rotor.cx} ${rotor.cy})`));
+}
+assert.equal(doc.getElementById('heat-plume').getAttribute('transform'),null,'heat marks stay attached to fins');
+if(saveReviewSvg){render(live);for(let i=0;i<8;i++){frameAt(1320+i*32);saveReviewSvg('system');fs.copyFileSync(path.join(process.env.SVG_REVIEW_DIR,'system.svg'),path.join(process.env.SVG_REVIEW_DIR,'alignment_frame_'+i+'.svg'));}}
+console.log('PASS V4.1: actual SVG guides match sampled routes, rotor hubs/rings/pivots agree, fin heat marks are fixed, plus V4 continuous-clock and mission-scene checks.');
+console.log('PASS V4: one RAF loop, phase survives repeated payloads, pause/resume, zero-flow trip, hidden-tab hold, finite particles, ten distinct scenes, occupancy/direction/closed-door cues, live energy gauge and mystery-fault concealment.');
+
 // Optional sound is exercised with a Web Audio double. No actual audio is emitted.
 (async()=>{
  let tones=0;

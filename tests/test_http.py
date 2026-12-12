@@ -27,6 +27,11 @@ class HttpTests(unittest.TestCase):
         req=Request(self.base+'/api/action',json.dumps(dict(action=action,data=data or {})).encode(),{'Content-Type':'application/json'})
         with urlopen(req) as response:return json.load(response)
 
+    def test_animation_asset_served(self):
+        with urlopen(self.base+'/animation.js?v=4.1') as response:
+            self.assertIn('application/javascript',response.headers['Content-Type'])
+            self.assertIn('class MotionClock',response.read().decode())
+
     def test_real_http_state_and_controls(self):
         with urlopen(self.base+'/api/state') as r:self.assertEqual(json.load(r)['scenario'],'Free play')
         response=self.post('controls',{'changes':{'automatic':False,'flow':.5}})

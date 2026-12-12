@@ -15,7 +15,7 @@ header[data-testid="stHeader"]{background:transparent;height:0}
 [data-testid="stAppViewContainer"]{background:#0c1421}
 </style>''',unsafe_allow_html=True)
 control_panel=components.declare_component('aircraft_cooling_panel',path=str(Path(__file__).parent/'frontend'))
-if 'simulator' not in st.session_state or getattr(st.session_state.simulator,'schema_version',0)!=3:
+if 'simulator' not in st.session_state or getattr(st.session_state.simulator,'schema_version',0)!=4:
     st.session_state.simulator=Simulator()
     st.session_state.last_panel_action=None
     st.session_state.panel_error=None

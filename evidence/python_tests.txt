@@ -1,3 +1,4 @@
+test_animation_asset_served (test_http.HttpTests.test_animation_asset_served) ... ok
 test_bad_control_returns_400 (test_http.HttpTests.test_bad_control_returns_400) ... ok
 test_equipment_and_competition_over_http (test_http.HttpTests.test_equipment_and_competition_over_http) ... ok
 test_occupancy_and_save_over_http (test_http.HttpTests.test_occupancy_and_save_over_http) ... ok
@@ -64,6 +65,6 @@ test_preview_does_not_install (test_v3.WorkshopTests.test_preview_does_not_insta
 test_updated_power_rating_is_used_by_warning_panel (test_v3.WorkshopTests.test_updated_power_rating_is_used_by_warning_panel) ... ok
 
 ----------------------------------------------------------------------
-Ran 64 tests in 3.181s
+Ran 65 tests in 2.909s
 
 OK (skipped=1)

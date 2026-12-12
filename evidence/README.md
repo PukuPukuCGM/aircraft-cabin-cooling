@@ -1,17 +1,20 @@
-# V3 verification evidence
+# V4.1 verification evidence
 
-- `python_tests.txt`: 64 tests discovered; **63 passed**, one real Streamlit smoke test explicitly skipped because Streamlit is not installed.
-- `frontend_tests.txt`: the actual inline frontend JavaScript executed with DOM and Web Audio doubles. Covers original UI plus optimizer search/apply/stale states, race controls, hardware preview/budget/install, seven interactive energy flows, optional audio/repeat suppression.
-- `javascript_syntax.txt`: Node syntax validation of the final inline script.
-- `source_checks.txt`: Python source parsing and duplicate-HTML-ID check.
-- `frontend_fixture.json`: real V3 default Free-play payload after 60 simulated seconds.
-- `features_fixture.json`: real V3 optimizer and race payload, with a separate fresh-run workshop preview fixture for UI tests.
-- `mission_feasibility.json`: all nine original scored missions pass with standard hardware/default AUTO. The file documents artificial immediate correct fault diagnosis at sampled checks; these are feasibility results, not human performance data.
-- `feature_checks.json`: optimizer example, common-condition equipment reference calculations, and a completed competition demonstrating that a zero-energy player with cooling isolated does not win by energy alone.
-- `file_hashes.json`: SHA-256 of packaged files, excluding itself and caches.
+- `python_tests.txt`: 65 tests discovered; **64 passed**, one Streamlit entrypoint smoke test explicitly skipped because Streamlit is not installed.
+- `frontend_tests.txt`: actual frontend scripts executed with DOM/Web Audio/requestAnimationFrame doubles. Covers the V3 controls/features plus a single frame loop, phase preservation during repeated model updates, pause/resume, zero-flow rotor stop, hidden-tab hold, finite particle positions, independent door exchange, signed heat-transfer arrows, ten distinct mission scenes, boarding/exit direction and closed-door behavior, occupancy progress, energy budget and mystery-fault non-disclosure.
+- `alignment_review.png`: static full-schematic review at a nonzero animation phase. The rotor guides and exchanger tube are the actual mounted SVG routes used by moving particles. This is not a browser screenshot.
+- `animation_tests.txt`: 14 deterministic regression groups. Includes 600 frame-by-frame updates with repeated speed targets, no phase reset on speed changes, pause/resume, trips, suspended-tab recovery, every route's finite and periodic coordinates, invalid speed handling, reset, card/machine/duct clearance and hidden fault identity independence. V4.1 adds rotor-centered winding direction, port continuity, common junction spacing and core-only outside-air temperature transition. These test actual `frontend/animation.js` code; they are not recordings of a browser.
+- `javascript_syntax.txt`, `animation_syntax.txt`: Node syntax validation of both final frontend scripts.
+- `source_checks.txt`: Python source parsing and duplicate HTML ID check.
+- `frontend_fixture.json`: actual V4.1 Free-play payload after 60 simulated seconds.
+- `features_fixture.json`: actual optimizer/competition payload plus a fresh-run workshop preview.
+- `mission_scenes.json`: actual V4.1 payloads for all ten scenes. Boarding/deplaning and recovery scenes at 300 s; Hot day at 600 s; Cabin cooldown at 60 s; other scenes at 300 s. Mystery training hints are disabled. These are deterministic engine snapshots, not student performance.
+- `mission_feasibility.json`: all nine scored missions pass with default AUTO/standard hardware. Immediate correct fault diagnosis at sampled checks is artificial feasibility testing, not human performance.
+- `feature_checks.json`: optimization, hardware reference calculations and a completed competition that disqualifies a zero-energy but uncomfortable player.
+- `visual_review.png`: static SVG contact sheet from the actual frontend DOM fed the mission snapshots above. The SVG-only rasterizer uses equivalent supported colors/fonts and explicitly hides hidden groups. This is a diagram review, not a browser screenshot or evidence of animation smoothness, page layout or the surrounding mission phase panel.
+- `physics_compatibility.txt`: source comparison proving that model.py, features.py and scenarios.py match V4.0 exactly, and engine.py differs only in VERSION text.
+- `file_hashes.json`: SHA-256 manifest of packaged files, excluding itself and caches.
 
-The suite checks the optimizer against an independent analytical solution in the linear-flow case, then checks applicability/staleness, infeasibility, installation constraints and transaction behavior, all 27 component combinations, installed ratings, actual HTTP feature routes, synchronized independent race histories, protected common conditions, winner qualification and signed pack energy balances.
+V4.1 verifies that every mounted guide matches its particle route, both rotor pivot centers match their ring/eye centers, and the fin heat marks have no translation transform. The animation uses one browser-local frame clock. Payload rendering changes targets and colors without changing the particle or rotor phase. The old SVG duration rewrites and rotor CSS animation-duration rewrites are removed from the main schematic. Repeated iframe height messages are also suppressed when height is unchanged. Speeds are illustrative, not calculated rotor RPM or a CFD velocity field.
 
-Static SVG renders of the new energy-flow diagram, optimization plot and competition cabin map were inspected. They are not browser screenshots or evidence of page layout/animation. The cloud browser could not connect to the local preview; no alternate browser route was attempted after access was blocked. Local Chromium is not usable and Streamlit is absent, so full Streamlit/browser acceptance remains pending. No live browser or audible-sound acceptance pass is claimed.
-
-Use the checklist in `START_HERE.md` on the presentation computer. Keep standard/custom hardware, door/sun/shade settings and control strategy explicit when reporting numerical results. Older report figures are not included as V3 measurements.
+A live Streamlit/browser acceptance pass remains pending: the build environment lacks Streamlit and a usable local Chromium executable. The automated suites and static rasterizer cannot establish subjective smoothness in a deployed browser or verify the actual Streamlit bridge. Use START_HERE.md to verify V4.1 on the presentation computer, including motion under Start/Pause, a trip, mission changes and the reduced-motion setting. No deployed-site update is performed by this package.

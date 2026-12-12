@@ -1,1 +1,1 @@
-PASS: Python source parses; 277 unique HTML IDs; no duplicate IDs.
+PASS: Python source parses; 316 unique HTML IDs; no duplicate IDs.
