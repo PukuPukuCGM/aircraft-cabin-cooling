@@ -26,7 +26,7 @@ nav{flex-wrap:wrap}nav button{padding:8px 11px}.new-nav{color:#b6f4dc}.lab-kpis{
 .system-svg .core-route{fill:none;stroke:#365e73;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.system-svg .exchanger-passage{stroke:#bda387;stroke-width:9;opacity:1}.system-svg #outside-core-path{stroke:#7099a6;stroke-width:3}
 </style></head><body>
 <div class="shell">
-<header><div><div class="eyebrow">AME 310 / THERMODYNAMICS VIRTUAL LAB</div><h1>Aircraft Cabin Cooling <span class="version-tag">V4.1</span></h1></div><span class="connection" id="connection" role="status">Connecting to model…</span><button id="pause-all" class="global-pause" hidden>Pause active run</button></header>
+<header><div><div class="eyebrow">AME 310 / THERMODYNAMICS VIRTUAL LAB</div><h1>Aircraft Cabin Cooling <span class="version-tag">V4.2</span></h1></div><span class="connection" id="connection" role="status">Connecting to model…</span><button id="pause-all" class="global-pause" hidden>Pause active run</button></header>
 <nav aria-label="Main menu"><button data-page="cockpit" class="active">Flight deck</button><button data-page="thermo">Thermodynamics</button><button data-page="missions">Missions</button><button data-page="compare">Compare runs</button><button data-page="debrief">Debrief</button><button data-page="guide">Model & guide</button><button data-page="optimize" class="new-nav">Best settings</button><button data-page="competition" class="new-nav">Competition</button><button data-page="workshop" class="new-nav">Workshop</button><button data-page="flows" class="new-nav">Energy flows</button></nav>
 <div id="error" class="error-banner" role="alert" hidden></div>
 <section class="page" id="page-cockpit"><div class="component-buttons"><button id="quick-optimize">Find best settings</button><button id="quick-race">Player vs AUTO</button><button id="quick-workshop">Component workshop</button><button id="quick-flows">Live energy flows</button></div>
@@ -67,6 +67,7 @@ nav{flex-wrap:wrap}nav button{padding:8px 11px}.new-nav{color:#b6f4dc}.lab-kpis{
  <linearGradient id="fin-metal"><stop stop-color="#4f8296"/><stop offset=".5" stop-color="#173348"/><stop offset="1" stop-color="#7198a8"/></linearGradient>
  <marker id="flow-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L5 3 L0 6 Z" fill="#a4d5e7"/></marker>
  <marker id="heat-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L5 3 L0 6 Z" fill="#ffb664"/></marker>
+<marker id="cabin-outlet-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path id="cabin-outlet-arrow-color" d="M0 0 L5 3 L0 6 Z" fill="#62a6ff"/></marker>
 </defs>
 <g id="mission-sky"><rect id="mission-backdrop" x="43" y="75" width="920" height="205" rx="100" fill="#152535"/>
  <g id="mission-hot-waves" stroke="#ffb664" fill="none" stroke-width="2" opacity="0"><path d="M940 306 Q928 322 940 338 T940 370 M960 306 Q948 322 960 338 T960 370 M980 306 Q968 322 980 338 T980 370"/></g>
@@ -80,9 +81,9 @@ nav{flex-wrap:wrap}nav button{padding:8px 11px}.new-nav{color:#b6f4dc}.lab-kpis{
 <path d="M135 88 H887 Q943 92 946 176 Q943 259 887 266 H135 Q63 259 60 176 Q65 97 135 88" fill="none" stroke="#314c62"/>
 <path id="plenum" d="M869 102 H170" stroke="#3b7786" stroke-width="7" fill="none"/>
 <path d="M180 252 H860" stroke="#324c62" stroke-width="6"/>
-<path id="cabin-roof-path" fill="none" stroke="none"/><path id="cabin-return-path" fill="none" stroke="none"/><path id="cabin-drop-path" fill="none" stroke="none"/>
+<path id="cabin-roof-path" fill="none" stroke="none"/><path id="cabin-return-path" fill="none" stroke="none"/>
 <g id="seat-grid"></g><g id="window-shades"></g>
-<g id="supply-branches" fill="none" stroke="#62a6ff" stroke-width="2" stroke-dasharray="5 5"><path d="M220 103 V138"/><path d="M345 103 V138"/><path d="M470 103 V138"/><path d="M595 103 V138"/><path d="M720 103 V138"/><path d="M845 103 V138"/></g>
+<g id="supply-branches" fill="none" stroke="#62a6ff" stroke-width="2" stroke-dasharray="5 5"></g>
 <text x="85" y="229" class="tiny">DECK</text>
 <g id="mission-bridge" visibility="hidden"><path d="M4 126 H135 V196 H4" fill="#2c4255" stroke="#91b1c4" stroke-width="2"/><path d="M12 135 V187 M28 135 V187 M44 135 V187 M60 135 V187 M76 135 V187 M92 135 V187 M108 135 V187 M124 135 V187" stroke="#59778c"/><rect x="5" y="105" width="123" height="19" rx="3" fill="#245849"/><text x="66" y="118" class="tiny" text-anchor="middle" id="bridge-label">BOARD →</text><g id="mission-travelers"></g></g>
 <rect id="door-panel" x="137" y="121" width="21" height="77" rx="4" fill="#344d64" stroke="#9fb3c8"/><text x="125" y="239" class="tiny" id="door-label">CLOSED</text>
@@ -91,6 +92,7 @@ nav{flex-wrap:wrap}nav button{padding:8px 11px}.new-nav{color:#b6f4dc}.lab-kpis{
 <g id="mission-flow-check" visibility="hidden"><text x="876" y="325" text-anchor="middle" class="tiny">MEASURED / COMMAND</text><rect x="816" y="336" width="120" height="10" rx="3" fill="#243d51"/><rect id="scene-flow-bar" x="816" y="336" width="120" height="10" rx="3" fill="#b4bcff"/><text x="876" y="370" text-anchor="middle" class="instrument n" id="scene-flow-value"></text></g>
 <g id="mission-battery" visibility="hidden"><rect x="815" y="313" width="120" height="40" rx="6" fill="#142c2b" stroke="#77e5b1"/><rect x="936" y="325" width="7" height="16" fill="#77e5b1"/><rect id="battery-charge" x="821" y="319" width="108" height="28" rx="2" fill="#77e5b1"/><text x="876" y="375" text-anchor="middle" class="tiny">BUDGET REMAINING</text></g>
 <text x="505" y="309" text-anchor="middle" class="title" id="cabin-label">CABIN</text><text x="505" y="333" text-anchor="middle" class="status" id="cabin-state">COMFORTABLE</text><text x="505" y="356" text-anchor="middle" class="instrument" id="occupancy-label"></text><text x="505" y="376" text-anchor="middle" class="tiny">One uniform cabin temperature · brighter seats are occupied</text><text x="505" y="294" text-anchor="middle" class="tiny" id="load-label"></text>
+<text id="distribution-label" x="505" y="394" text-anchor="middle" class="tiny"></text>
 <!-- State cards have their own lane; leaders end at the associated duct. -->
 <g fill="none" stroke="#6c879c" stroke-width="1" stroke-dasharray="3 4"><path d="M35 435 H20"/><path d="M396 467 V490 L350 555"/><path d="M642 467 V490 L687 555"/><path d="M1003 435 H1020"/></g>
 <g id="point-1" class="state-link" role="button" tabindex="0" aria-label="Inspect state 1"><rect class="label-box" x="35" y="405" width="230" height="62" rx="6"/><text x="47" y="426" class="tiny">1 · RETURN / COMPRESSOR INLET</text><text x="47" y="451" class="n instrument" id="state1"></text></g>
@@ -191,9 +193,9 @@ nav{flex-wrap:wrap}nav button{padding:8px 11px}.new-nav{color:#b6f4dc}.lab-kpis{
 <div class="panel"><div class="warning-head"><h3>Cooling-pack boundary</h3><span class="mono small" id="energy-flow-residual"></span></div><svg id="energy-flow-chart" class="energy-flow-chart" viewBox="0 0 1000 580" aria-label="Signed pack energy flows and separate internal shaft work ledger"></svg><p class="small">Boundary ribbon thickness represents |power| using a common scale. Arrow direction reverses for negative rates. Internal bars below use length to represent power and are not additional external inputs.</p><div id="energy-flow-buttons" class="component-buttons"></div></div>
 <div class="panel inspector"><h3 id="energy-flow-title"></h3><div id="energy-flow-equation" class="equation"></div><p id="energy-flow-description" class="muted"></p><p class="equation">Ẇexternal + Q̇cool = Q̇HX + Q̇recovery loss</p><p class="small">The energy diagram uses the flight-deck state. The independent competition has its own power/energy displays.</p></div></section>
 
-<div class="footnote">V4.1 · Continuous motion & mission scenes · Balanced door exchange + sunlight · Educational ground-training model</div>
+<div class="footnote">V4.2 · Continuous motion & mission scenes · Balanced door exchange + sunlight · Educational ground-training model</div>
 </div>
-<script src="animation.js?v=4.1"></script>
+<script src="animation.js?v=4.2"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
@@ -236,6 +238,7 @@ for(let i=0;i<180;i++)svgEl('rect',{x:174+(i%30)*22.6,y:143+Math.floor(i/30)*16.
 for(let x=423;x<=619;x+=9)svgEl('path',{d:`M${x} 507 V603`},$('hx-grid'));
 const motionClock=new window.CoolingMotion.MotionClock();
 const motionTracks=[];
+for(const outlet of window.CoolingMotion.CABIN_OUTLETS){const path=svgEl('path',{id:outlet.id,'data-outlet':outlet.number,'marker-end':'url(#cabin-outlet-arrow)'},$('supply-branches'));svgEl('title',{},path).textContent='Supply outlet '+outlet.number+' · equal-flow schematic';}
 for(const [id,points]of Object.entries(window.CoolingMotion.ROUTES)){
  const path=$(id),d=window.CoolingMotion.routeD(points);path.setAttribute('d',d);if(id==='exchanger-core-path')$('exchanger-passage-inner').setAttribute('d',d);
  const length=window.CoolingMotion.length(points),count=window.CoolingMotion.slots(id,0).length;
@@ -244,18 +247,22 @@ for(const [id,points]of Object.entries(window.CoolingMotion.ROUTES)){
 }
 function tempColor(t){if(t<0)return '#62a6ff';if(t<20)return '#73c9ff';if(t<35)return '#62d4d8';if(t<80)return '#ffb664';return '#ff736e';}
 function updateMotion(r){
- const cabinFlow=r.actual_flow>.001?r.actual_flow:0;
+ const cabinFlow=r.actual_flow>.001?r.actual_flow:0,distribution=window.CoolingMotion.cabinDistribution(r.actual_flow);
+ $('distribution-label').textContent=`${distribution.outlets.length} outlets · equal split assumed · total ${fmt(distribution.total,2)} kg/s · ${fmt(distribution.per_outlet,3)} kg/s per outlet`;
  for(const track of motionTracks){
-  const id=track.id,door=id.startsWith('door-'),outside=id.startsWith('outside-');
-  const flow=door?r.door_flow:outside?(cabinFlow>0?r.outside_flow:0):cabinFlow;
-  const temperature=door?(id==='door-in-path'?r.outside_c:r.cabin_c):outside?(id==='outside-path'?r.outside_c:r.outside_exit_c):['hot-path','compressor-core-path'].includes(id)?r.t2_c:['hx-path','exchanger-core-path'].includes(id)?r.t3_c:['cold-path','cabin-roof-path','cabin-drop-path','turbine-core-path'].includes(id)?r.t4_c:r.t1_c;
-  const color=tempColor(temperature);if(!id.includes('-core-'))$(id).setAttribute('stroke',flow>.001?color:'#526070');
-  motionClock.target(id,flow>.001?Math.min(200,25+flow*(outside?16:55)):0);
-  for(const dot of track.dots){dot.setAttribute('fill',color);dot.style.opacity=flow>.001?'1':'0';}
+  const id=track.id,door=id.startsWith('door-'),outside=id.startsWith('outside-'),branch=id.startsWith('cabin-outlet-');
+  const flow=branch?distribution.per_outlet:door?r.door_flow:outside?(cabinFlow>0?r.outside_flow:0):cabinFlow;
+  const visible=branch?cabinFlow>.001:flow>.001;
+  if(branch)$(id).setAttribute('data-mass-flow',String(flow));
+  const temperature=door?(id==='door-in-path'?r.outside_c:r.cabin_c):outside?(id==='outside-path'?r.outside_c:r.outside_exit_c):['hot-path','compressor-core-path'].includes(id)?r.t2_c:['hx-path','exchanger-core-path'].includes(id)?r.t3_c:(branch||['cold-path','cabin-roof-path','turbine-core-path'].includes(id))?r.t4_c:r.t1_c;
+  const color=tempColor(temperature);if(!id.includes('-core-'))$(id).setAttribute('stroke',visible?color:'#526070');
+  motionClock.target(id,visible?Math.min(200,25+flow*(outside?16:55)):0);
+  for(const dot of track.dots){dot.setAttribute('fill',color);dot.style.opacity=visible?'1':'0';}
  }
  motionClock.target('rotor',cabinFlow?Math.min(380,90+150*cabinFlow):0);
  motionClock.target('heat',cabinFlow&&r.hx_w>1?20:0);
  $('heat-transfer-link').setAttribute('d',r.hx_w<0?'M678 699 V659 Q678 635 650 608':'M650 608 Q678 635 678 659 V699');$('heat-transfer-link').style.opacity=Math.abs(r.hx_w)>1?'1':'.2';$('heat-only-label').textContent=r.hx_w<0?'HEAT ONLY ↑':'HEAT ONLY ↓';
+ $('cabin-outlet-arrow-color').setAttribute('fill',cabinFlow?tempColor(r.t4_c):'#526070');
  $('plenum').setAttribute('stroke',cabinFlow?tempColor(r.t4_c):'#526070');$('supply-branches').setAttribute('stroke',cabinFlow?tempColor(r.t4_c):'#526070');
 }
 function graph(id,series,{band=false,dual=false,unit=''}={}){const el=$(id);el.replaceChildren();const W=540,H=200,left=44,right=dual?46:18,top=13,bottom=30,pw=W-left-right,ph=H-top-bottom;const all=series.filter(s=>!s.right).flatMap(s=>s.data.map(p=>p[1])).filter(Number.isFinite);if(!all.length)return;

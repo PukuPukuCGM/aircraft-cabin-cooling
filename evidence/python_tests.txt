@@ -65,6 +65,6 @@ test_preview_does_not_install (test_v3.WorkshopTests.test_preview_does_not_insta
 test_updated_power_rating_is_used_by_warning_panel (test_v3.WorkshopTests.test_updated_power_rating_is_used_by_warning_panel) ... ok
 
 ----------------------------------------------------------------------
-Ran 65 tests in 2.909s
+Ran 65 tests in 2.957s
 
 OK (skipped=1)

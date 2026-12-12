@@ -1,4 +1,4 @@
-# V4.1 — Component airflow alignment
+# V4.1 — Component airflow alignment (history)
 
 This patch addresses the V4 screenshots showing particles crossing component faces, ignoring exchanger tubing and bunching at outside-air ports.
 

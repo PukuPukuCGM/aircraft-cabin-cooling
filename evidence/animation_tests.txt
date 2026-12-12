@@ -1,1 +1,1 @@
-PASS: 14 V4.1 deterministic motion/layout groups, including rotor-centered winding, connected serpentine ports, uniform junction spacing and core-only outside-air temperature transition.
+PASS: 16 V4.2 motion/layout groups, including all six cabin outlets, conserved equal mass-flow split, staggered active particles and common supply temperature.

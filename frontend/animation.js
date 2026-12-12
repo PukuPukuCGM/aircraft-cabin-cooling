@@ -23,6 +23,13 @@
   for(let i=0;i<=160;i++){const f=i/160,a=startAngle+(endAngle-startAngle)*f,r=startRadius+(endRadius-startRadius)*f;points.push([rotor.cx+r*Math.cos(a),rotor.cy+r*Math.sin(a)]);}
   return points;
  }
+ // Six equal supply branches are a drawing assumption for the one-zone cabin.
+ // Their sum is the pack mass flow; the cabin energy balance uses that total once.
+ const CABIN_OUTLETS=[220,345,470,595,720,845].map((x,i)=>({id:`cabin-outlet-${i+1}-path`,x,number:i+1}));
+ function cabinDistribution(total){
+  total=Number.isFinite(total)?Math.max(0,total):0;
+  return {total,per_outlet:total/CABIN_OUTLETS.length,outlets:CABIN_OUTLETS.map(o=>({...o,mass_flow:total/CABIN_OUTLETS.length}))};
+ }
  const [compressor,turbine]=ROTORS;
  const ROUTES={
   'return-path':[[180,265],[180,385],[20,385],[20,555],[150,555]],
@@ -35,9 +42,9 @@
   // Scroll inlet -> inward counterclockwise expansion -> eye/exhaust sleeve.
   'turbine-core-path':[[735,555],[777,555],...spiral(turbine,Math.PI,-Math.PI,50,12),[827,555],[900,555]],
   'cold-path':[[900,555],[1020,555],[1020,102],[870,102]],
-  'cabin-roof-path':[[870,102],[170,102]],
+  'cabin-roof-path':[[870,102],[220,102]],
   'cabin-return-path':[[860,252],[180,252]],
-  'cabin-drop-path':[[595,103],[595,138]],
+  ...Object.fromEntries(CABIN_OUTLETS.map(o=>[o.id,[[o.x,102],[o.x,138]]])),
   'outside-path':[[310,751],[490,751]],
   'outside-core-path':[[490,751],[550,751]],
   'outside-hot-path':[[550,751],[750,751]],
@@ -50,6 +57,8 @@
   ['return-path','compressor-core-path','hot-path','exchanger-core-path','hx-path','turbine-core-path','cold-path','cabin-roof-path'],
   ['outside-path','outside-core-path','outside-hot-path']
  ]){let offset=0;for(const id of ids){OFFSETS[id]=offset;offset+=length(ROUTES[id]);}}
+ // Stagger the six branch phases; all have the same assumed mass-flow share.
+ for(const o of CABIN_OUTLETS)OFFSETS[o.id]=(o.number-1)*SPACING/CABIN_OUTLETS.length;
  function routeD(points){return points.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');}
  // A common spacing and accumulated route offset avoid duplicate particles at
  // connected ports. The off-path spare dot is hidden rather than wrapped early.
@@ -66,7 +75,7 @@
   };
   if(ends[id])return ends[id][0]+(ends[id][1]-ends[id][0])*clamp(f,0,1);
   if(id==='hot-path')return r.t2_c;if(id==='hx-path')return r.t3_c;
-  if(['cold-path','cabin-roof-path','cabin-drop-path'].includes(id))return r.t4_c;
+  if(id.startsWith('cabin-outlet-')||['cold-path','cabin-roof-path'].includes(id))return r.t4_c;
   if(id==='outside-path'||id==='door-in-path')return r.outside_c;
   if(id==='outside-hot-path')return r.outside_exit_c;
   return r.t1_c;
@@ -124,7 +133,7 @@
   if(s.stats.complete)v.phase='RUN COMPLETE · REVIEW DEBRIEF';
   return v;
  }
- const api={MotionClock,ROUTES,ROTORS,OFFSETS,SPACING,routeD,slots,routeTemperature,length,pointAt,missionVisual};
+ const api={MotionClock,ROUTES,ROTORS,CABIN_OUTLETS,cabinDistribution,OFFSETS,SPACING,routeD,slots,routeTemperature,length,pointAt,missionVisual};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  root.CoolingMotion=api;
 })(typeof window!=='undefined'?window:globalThis);

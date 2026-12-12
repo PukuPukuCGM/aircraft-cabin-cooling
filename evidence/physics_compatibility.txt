@@ -1,4 +1,4 @@
-PASS: model.py byte-identical to V4.0.
-PASS: features.py byte-identical to V4.0.
-PASS: scenarios.py byte-identical to V4.0.
-PASS: engine.py differs from V4.0 only in VERSION text; numerical logic and session schema unchanged.
+PASS: model.py byte-identical to V4.1.
+PASS: features.py byte-identical to V4.1.
+PASS: scenarios.py byte-identical to V4.1.
+PASS: engine.py differs only in VERSION text. Total pack flow and cabin energy equations are unchanged.

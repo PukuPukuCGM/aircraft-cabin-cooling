@@ -1,15 +1,21 @@
-# Start V4.1
+# Start V4.2
 
-Extract the ZIP and open the extracted `aircraft_cabin_cooling_v4_1` folder. Run in a terminal inside it:
+Extract the ZIP and open the extracted `aircraft_cabin_cooling_v4_2` folder. Run in a terminal inside it:
 
 ```sh
 python3 -m pip install -r requirements.txt
 python3 -m streamlit run app.py
 ```
 
-Look for **V4.1** beside the title. Keep every Python file (including `features.py`), requirements and the complete `frontend` folder together, including **animation.js**.
+Look for **V4.2** beside the title. Keep every Python file (including `features.py`), requirements and the complete `frontend` folder together, including **animation.js**.
 
-## Check the alignment correction
+## Check the six cabin outlets
+
+Press Start and look at the six dashed ceiling branches. Each has a moving particle and a downward arrow. The phases are staggered. The line below the cabin legend shows total kg/s and kg/s per outlet under an explicit equal-split assumption. Isolate the pack: all six stop. Pause holds all six; resume continues.
+
+The numerical cabin model is unchanged: total mass flow and cooling are counted once, with one uniform cabin temperature.
+
+## Check the retained alignment correction
 
 Watch particles spiral around the rotor centers and follow all three exchanger passes. In the lower outside-air view, particles warm within the fins; the orange heat marks stay attached to the bank. Continuous motion, missions and all engineering tools are retained.
 
@@ -32,7 +38,7 @@ Watch particles spiral around the rotor centers and follow all three exchanger p
 
 Upload the **contents** of this folder to the existing repository folder containing `app.py`, replacing old files. Include **features.py** and the complete `frontend`, `tests` and `evidence` folders. Skip caches, `.pyc` files and the ZIP itself. Avoid an extra nested project folder.
 
-Keep the Streamlit entrypoint `app.py`. Reload after deployment and check for V4.1. This downloaded package does not itself update GitHub or the deployed app.
+Keep the Streamlit entrypoint `app.py`. Reload after deployment and check for V4.2. This downloaded package does not itself update GitHub or the deployed app.
 
 ## Final check before presenting
 

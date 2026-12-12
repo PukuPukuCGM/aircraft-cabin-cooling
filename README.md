@@ -1,4 +1,6 @@
-# Aircraft Cabin Cooling — V4.1 Continuous Motion and Mission Scenes
+# Aircraft Cabin Cooling — V4.2 Continuous Motion and Mission Scenes
+
+Streamlit application for AME 310. Look for the **V4.2** badge next to the title to confirm the new interface is running.
 
 ## Run on your computer
 
@@ -11,7 +13,7 @@ python3 -m streamlit run app.py
 
 Keep `app.py`, `model.py`, `engine.py`, `features.py`, `scenarios.py`, `requirements.txt`, and the **entire `frontend` folder** together. Both `frontend/index.html` and `frontend/animation.js` are required. Upload the extracted contents into the existing GitHub folder containing `app.py`; do not upload the ZIP or create an extra outer folder. Include `tests`, `validation.py`, `local_server.py`, and `evidence` for a complete source submission. Skip `__pycache__`.
 
-For an existing Streamlit Community Cloud deployment, retain the connected repository/branch and `app.py` entrypoint. Confirm the V4.1 badge after redeployment. A Discord link preview may retain an older image.
+For an existing Streamlit Community Cloud deployment, retain the connected repository/branch and `app.py` entrypoint. Confirm the V4.2 badge after redeployment. A Discord link preview may retain an older image.
 
 Optional local preview, using the same Python engine and frontend:
 
@@ -21,13 +23,21 @@ python3 local_server.py
 
 This binds only to localhost, normally http://127.0.0.1:8502. It is a preview alternative; the assignment's main entrypoint remains Streamlit.
 
-## V4.1 alignment correction
+## V4.2 six-outlet cabin distribution
+
+All six drawn ceiling outlets now have their own particle routes, downward arrows, and staggered phases. Previously, the drawing showed six branches but only the center branch had moving particles.
+
+The diagram assumes an **equal split**: each outlet has `actual pack mass flow / 6`. The displayed per-outlet mass flows sum to the pack flow. All six use the calculated supply temperature and stop when the pack has zero flow. Header particles stop at the final outlet instead of continuing beyond it.
+
+This is a schematic distribution assumption, not a solved duct network. It does not introduce six independently modeled cabin zones, predict local velocity, or multiply cabin cooling by six. The existing single well-mixed cabin energy balance still uses the total pack flow once. The diagram displays both total and per-outlet flow in kg/s.
+
+## Retained V4.1 alignment correction
 
 - Compressor particles now follow an outward clockwise spiral about the **same center used to rotate its impeller**. Turbine particles follow an inward counterclockwise spiral about its rotor center. A visible guide explains each passage; the inlet-eye and axial exhaust are projected into the front cutaway. These are teaching schematics, not computed internal streamlines.
 - The exchanger's copper passage is now one connected three-pass route. Both the visible tube and its particles use the same geometry, from the inlet header to the outlet header.
 - Particles have a common 36-unit spacing across connected ducts and components, avoiding doubled/clumped dots at ports.
 - Outside air changes color progressively **inside the fin bank**, interpolating between its inlet and outlet temperatures. Heat-transfer marks are attached to the fins and pulse in place, replacing the floating orange marks.
-- Rotor pivots, route centers and drawn guides share geometry definitions; regression checks verify the actual mounted SVG guides and pivots. The animation script URL includes a V4.1 cache marker.
+- Rotor pivots, route centers and drawn guides share geometry definitions; regression checks verify the actual mounted SVG guides and pivots. The animation script URL includes a V4.2 cache marker.
 
 ## V4 visual feedback and continuous motion
 
@@ -243,10 +253,13 @@ The JavaScript suite executes the real frontend with DOM and Web Audio doubles. 
 
 **Verification limitation:** this environment lacks Streamlit and a working Chromium executable. The Streamlit smoke test is explicitly skipped. DOM/audio tests do not establish browser layout, audible sound, SVG timing, real downloads or the actual Streamlit bridge. Full Streamlit/browser acceptance remains pending on a computer with those capabilities. Static SVG inspection is not a browser screenshot. See `evidence` for actual results.
 
+Before presentation, launch through Streamlit and check the V4.2 badge, all menu pages, Start/Pause, COP gauge, sliders, component/state clicks, thermal colors, doors closing at 600 s, fault inspection/diagnosis/service, optional sound/acknowledge, mission completion/debrief, two saved runs and CSV/JSON downloads at your presentation window size.
 
 ## Scope and report consistency
 
 No humidity, latent heat, condensation, icing protection, aircraft ventilation/pressure regulation, decompression, separate cabin zones, detailed wall conduction, duct pressure losses, or fan/motor electric losses are modeled. Animations are schematic, not CFD or rotor-speed predictions.
+
+**V3 hardware choices change numerical results; V2 already introduced door/solar loads.** The earlier report and studies predate door/solar heat loads. Rerun investigations with explicitly stated door, sunlight and shade settings before claiming those numbers describe the current model. V4 preserves V3 numerical results for identical conditions. Set sunlight and door opening to zero to reproduce the earlier no-solar/no-door physical assumptions. Use standard hardware as well as zero sunlight/door opening when reproducing the earliest assumptions. The report itself is not edited in this app package.
 
 References:
 - NASA ideal-gas entropy and isentropic compression: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/isentrophic-compression/

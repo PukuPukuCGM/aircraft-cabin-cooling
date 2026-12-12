@@ -1,6 +1,6 @@
 /* Deterministic animation regression; no browser or external npm packages. */
 const assert=require('node:assert/strict');
-const {MotionClock,ROUTES,ROTORS,OFFSETS,SPACING,routeD,slots,routeTemperature,length,pointAt,missionVisual}=require('../frontend/animation.js');
+const {MotionClock,ROUTES,ROTORS,CABIN_OUTLETS,cabinDistribution,OFFSETS,SPACING,routeD,slots,routeTemperature,length,pointAt,missionVisual}=require('../frontend/animation.js');
 let checks=0;function check(fn){fn();checks++;}
 check(()=>{const m=new MotionClock();m.target('air',100);m.setActive(true);m.frame(0);for(let i=1;i<=600;i++){m.target('air',100);const before=m.position('air');m.frame(i*1000/60);assert.ok(m.position('air')>=before);assert.ok(m.position('air')-before<=100/60+.0001);}assert.ok(m.position('air')>970);});
 check(()=>{const m=new MotionClock();m.target('rotor',250);m.setActive(true);for(let t=0;t<=1000;t+=10)m.frame(t);const x=m.position('rotor');for(let i=0;i<200;i++)m.target('rotor',350);assert.equal(m.position('rotor'),x);m.frame(1010);assert.ok(m.position('rotor')>x);assert.ok(m.position('rotor')-x<3.5);});
@@ -55,4 +55,23 @@ check(()=>{
  assert.equal(routeTemperature('compressor-core-path',0,r),25);assert.equal(routeTemperature('turbine-core-path',1,r),0);
  for(const id of Object.keys(ROUTES))for(const s of slots(id,123.4))assert.ok(Number.isFinite(s.distance)&&typeof s.visible==='boolean');
 });
-console.log(`PASS: ${checks} V4.1 deterministic motion/layout groups, including rotor-centered winding, connected serpentine ports, uniform junction spacing and core-only outside-air temperature transition.`);
+
+check(()=>{
+ assert.equal(CABIN_OUTLETS.length,6);
+ assert.equal(new Set(CABIN_OUTLETS.map(o=>o.x)).size,6);
+ for(const total of [0,.0005,.003,.05,.5,1,3,4]){
+  const d=cabinDistribution(total);assert.equal(d.outlets.length,6);
+  assert.ok(Math.abs(d.outlets.reduce((sum,o)=>sum+o.mass_flow,0)-total)<1e-12,'outlet flows sum to pack flow once');
+  for(const o of d.outlets){assert.equal(o.mass_flow,total/6);assert.deepEqual(ROUTES[o.id],[[o.x,102],[o.x,138]]);}
+ }
+ assert.equal(ROUTES['cabin-roof-path'].at(-1)[0],Math.min(...CABIN_OUTLETS.map(o=>o.x)),'header particles end at last outlet');
+});
+check(()=>{
+ const phases=new Set(CABIN_OUTLETS.map(o=>slots(o.id,0).filter(s=>s.visible)[0].distance));assert.equal(phases.size,6);
+ for(let d=0;d<150;d+=.7)for(const outlet of CABIN_OUTLETS){
+  const visible=slots(outlet.id,d).filter(s=>s.visible);assert.ok(visible.length>=1,'every vent has particles at every phase');
+  for(const slot of visible){const p=pointAt(ROUTES[outlet.id],slot.distance);assert.ok(Math.abs(p.x-outlet.x)<1e-8);assert.ok(p.y>=102&&p.y<138);}
+ }
+ const r={t4_c:-3};for(const o of CABIN_OUTLETS)assert.equal(routeTemperature(o.id,.5,r),-3);
+});
+console.log(`PASS: ${checks} V4.2 motion/layout groups, including all six cabin outlets, conserved equal mass-flow split, staggered active particles and common supply temperature.`);

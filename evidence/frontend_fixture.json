@@ -74,8 +74,8 @@
   },
   "running": false,
   "speed": 20.0,
-  "version": "4.1 \u00b7 Aligned component airflow",
-  "run_id": "41795f4adbf3483ab81bff27f3e08399",
+  "version": "4.2 \u00b7 Six cabin supply outlets",
+  "run_id": "2b5b21d5d7e644da8b661135addd412c",
   "thermo": {
     "states": [
       {

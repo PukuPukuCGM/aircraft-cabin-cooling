@@ -28,7 +28,7 @@ class HttpTests(unittest.TestCase):
         with urlopen(req) as response:return json.load(response)
 
     def test_animation_asset_served(self):
-        with urlopen(self.base+'/animation.js?v=4.1') as response:
+        with urlopen(self.base+'/animation.js?v=4.2') as response:
             self.assertIn('application/javascript',response.headers['Content-Type'])
             self.assertIn('class MotionClock',response.read().decode())
 

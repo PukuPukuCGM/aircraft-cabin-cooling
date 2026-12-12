@@ -191,6 +191,24 @@ assert.equal(doc.getElementById('component-compressor').getAttribute('data-focus
 assert.ok(doc.getElementById('scene-summary').textContent.includes('does not reveal'));
 if(saveReviewSvg){const snapshots=JSON.parse(fs.readFileSync(path.join(__dirname,'../evidence/mission_scenes.json'),'utf8'));for(const [name,payload]of Object.entries(snapshots)){render(payload);frameAt(1300);saveReviewSvg('system');fs.copyFileSync(path.join(process.env.SVG_REVIEW_DIR,'system.svg'),path.join(process.env.SVG_REVIEW_DIR,name.replaceAll(' ','_')+'_active.svg'));}}
 render(fixture);
+// V4.2: every drawn supply branch is animated and the split preserves mass.
+const supplyGeometry=require('../frontend/animation.js');
+assert.equal(doc.getElementById('supply-branches').children.length,6);
+const branchRun=JSON.parse(JSON.stringify(live));branchRun.row.actual_flow=1.2;branchRun.running=true;render(branchRun);frameAt(1600);frameAt(1616);
+let branchTotal=0;
+for(const outlet of supplyGeometry.CABIN_OUTLETS){
+ const path=doc.getElementById(outlet.id);branchTotal+=Number(path.getAttribute('data-mass-flow'));
+ assert.equal(path.getAttribute('d'),supplyGeometry.routeD(supplyGeometry.ROUTES[outlet.id]));
+ const dots=doc.getElementById('particles').children.filter(d=>d.dataset.path===outlet.id);
+ assert.ok(dots.some(d=>d.getAttribute('visibility')==='visible'&&d.style.opacity==='1'));
+ assert.ok(vm.runInContext(`motionClock.channels['${outlet.id}'].target>0`,context));
+}
+assert.ok(Math.abs(branchTotal-1.2)<1e-12);
+assert.ok(doc.getElementById('distribution-label').textContent.includes('0.200 kg/s per outlet'));
+branchRun.row.actual_flow=.003;render(branchRun);for(const o of supplyGeometry.CABIN_OUTLETS)assert.ok(vm.runInContext(`motionClock.channels['${o.id}'].target>0`,context),'small positive pack flow reaches all outlets');
+branchRun.row.actual_flow=0;render(branchRun);for(const o of supplyGeometry.CABIN_OUTLETS){assert.equal(vm.runInContext(`motionClock.channels['${o.id}'].target`,context),0);assert.ok(doc.getElementById('particles').children.filter(d=>d.dataset.path===o.id).every(d=>d.style.opacity==='0'));}
+render(live);
+console.log('PASS V4.2: six real SVG branches animate, outlet shares sum to total pack flow, labels use kg/s, small flow reaches all outlets and zero flow stops every branch.');
 // Actual mounted SVG paths must be the same paths sampled by the particles.
 const geometry=require('../frontend/animation.js');
 for(const [id,points]of Object.entries(geometry.ROUTES))assert.equal(doc.getElementById(id).getAttribute('d'),geometry.routeD(points));
@@ -202,7 +220,7 @@ for(const rotor of geometry.ROTORS){
  assert.ok(doc.getElementById(rotor.id+'-rotor').getAttribute('transform').endsWith(` ${rotor.cx} ${rotor.cy})`));
 }
 assert.equal(doc.getElementById('heat-plume').getAttribute('transform'),null,'heat marks stay attached to fins');
-if(saveReviewSvg){render(live);for(let i=0;i<8;i++){frameAt(1320+i*32);saveReviewSvg('system');fs.copyFileSync(path.join(process.env.SVG_REVIEW_DIR,'system.svg'),path.join(process.env.SVG_REVIEW_DIR,'alignment_frame_'+i+'.svg'));}}
+if(saveReviewSvg){render(live);for(let i=0;i<8;i++){frameAt(1640+i*32);saveReviewSvg('system');fs.copyFileSync(path.join(process.env.SVG_REVIEW_DIR,'system.svg'),path.join(process.env.SVG_REVIEW_DIR,'alignment_frame_'+i+'.svg'));}}
 console.log('PASS V4.1: actual SVG guides match sampled routes, rotor hubs/rings/pivots agree, fin heat marks are fixed, plus V4 continuous-clock and mission-scene checks.');
 console.log('PASS V4: one RAF loop, phase survives repeated payloads, pause/resume, zero-flow trip, hidden-tab hold, finite particles, ten distinct scenes, occupancy/direction/closed-door cues, live energy gauge and mystery-fault concealment.');
 

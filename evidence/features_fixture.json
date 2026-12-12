@@ -74,8 +74,8 @@
   },
   "running": false,
   "speed": 20.0,
-  "version": "4.1 \u00b7 Aligned component airflow",
-  "run_id": "41795f4adbf3483ab81bff27f3e08399",
+  "version": "4.2 \u00b7 Six cabin supply outlets",
+  "run_id": "2b5b21d5d7e644da8b661135addd412c",
   "thermo": {
     "states": [
       {
@@ -492,7 +492,7 @@
   },
   "optimizer": {
     "applied": false,
-    "token": "0f0271f0ac89c7bf97855b37d3c673ab9457af542b74827dd5e99add9d875f8b",
+    "token": "20e6d6be3c14a193365809a9d3ced25d46d071ada77c3a14e789f93cdcfbcf62",
     "at_s": 60.0,
     "required_kw": 29.59193141552148,
     "load_kw": 12.26,
@@ -5648,7 +5648,7 @@
     "stale": false
   },
   "competition": {
-    "id": "34e01023cfa0452f8f11665b5b4a1ea1",
+    "id": "f95fcfc88ad346ec88ef6fb3eeaebb56",
     "scenario": "Boarding",
     "time_s": 60.0,
     "duration": 1200,
@@ -6587,8 +6587,8 @@
     },
     "running": false,
     "speed": 20.0,
-    "version": "4.1 \u00b7 Aligned component airflow",
-    "run_id": "85ecb28dbfdb4cf59f36c9a80d0cade8",
+    "version": "4.2 \u00b7 Six cabin supply outlets",
+    "run_id": "0aa151789e834227bbddb72781aab7b9",
     "thermo": {
       "states": [
         {

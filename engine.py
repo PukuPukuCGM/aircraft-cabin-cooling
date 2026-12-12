@@ -16,7 +16,7 @@ from scenarios import SCENARIOS, environment, timeline, objectives
 from features import (DEFAULT_HARDWARE,CATALOG,RACE_SCENARIOS,configure,design_preview,
                       optimize,fingerprint,Competition,energy_flows)
 
-VERSION='4.1 · Aligned component airflow'
+VERSION='4.2 · Six cabin supply outlets'
 
 
 class Simulator:

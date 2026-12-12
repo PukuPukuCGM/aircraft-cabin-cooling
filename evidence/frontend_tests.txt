@@ -1,3 +1,4 @@
+PASS V4.2: six real SVG branches animate, outlet shares sum to total pack flow, labels use kg/s, small flow reaches all outlets and zero flow stops every branch.
 PASS V4.1: actual SVG guides match sampled routes, rotor hubs/rings/pivots agree, fin heat marks are fixed, plus V4 continuous-clock and mission-scene checks.
 PASS V4: one RAF loop, phase survives repeated payloads, pause/resume, zero-flow trip, hidden-tab hold, finite particles, ten distinct scenes, occupancy/direction/closed-door cues, live energy gauge and mystery-fault concealment.
 PASS: original controls, 180 seats, 10 scenarios, saved comparisons, COP/null handling, component inspection, T–s selection, load/conservation tables, thermal colors, mission locks, briefing, debrief event graphs, acknowledge action and optional sound/repeat suppression; V3 optimizer/search/apply/staleness, split-screen race actions, workshop preview/budget/install and seven clickable energy flows.
